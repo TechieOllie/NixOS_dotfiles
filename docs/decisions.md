@@ -5620,8 +5620,21 @@ desktop"). The group change takes a reboot, like the `uinput` one above.
 **Verified live 2026-11-30**, streaming from theseus after a switch and
 reboot of the desktop: the Desktop entry headless and beside a local login
 (full Noctalia session in the stream, the local one untouched), Steam's
-Big Picture with a pad, Heroic's console mode, and Shutdown (which took a
-while; not yet investigated). The user is out of `moonshine` (`id`), and
+Big Picture with a pad, Heroic's console mode, and Shutdown. Shutdown
+*felt* slow, but the desktop's journal shows Moonshine taking the launch at
+22:00:17.785, logind the poweroff at 22:00:18.03 and systemd done by
+22:00:19.42, with no stop job timing out: the wait was Moonlight timing out
+on a stream whose server had gone away, which any power-off entry will do.
+
+**Stream keymap.** Since 0.19 an empty `[compositor.keyboard]` is filled
+from systemd-localed's X11 keymap per stream, and the desktop reports `us`
+there (`services.xserver.xkb.layout` is left at its default; only
+`console.keyMap` and the compositors' input config are set), so the Steam
+and Heroic streams typed QWERTY. `modules/services/moonshine.nix` now sets
+`compositor.keyboard` from `vars.system.keyMap` through `lib/xkb.nix`, the
+same mapping Umbriel and niri use. A configured layout is used silently;
+only the empty case logs `Using the host's keyboard layout`, so that line's
+absence is the evidence. Verified by typing in a Steam stream. The user is out of `moonshine` (`id`), and
 the service runs with `Delegate=yes`, `DelegateSubgroup=main` and
 `SupplementaryGroups=video moonshine`. Moonshine's first start at boot
 fails its health check (`No render nodes found in /dev/dri` at 8.2 s,
