@@ -72,6 +72,19 @@ lib.mkIf osConfig.features.desktop {
     enable = true;
     settings = builtins.fromJSON (builtins.readFile ./vesktop-config/settings.json);
     vencord.settings = builtins.fromJSON (builtins.readFile ./vesktop-config/vencord-settings.json);
+
+    # Both files are real, app-writable files that each activation merges
+    # the declared values into (declared keys win, everything else the app
+    # wrote is kept), rather than read-only store symlinks. Vesktop 1.6.9
+    # (the 2026-11-30 nixpkgs bump) rewrites settings.json on its own — it
+    # fills in every default and, with splashTheming on, re-saves the
+    # splash colours on each theme change — which replaced the symlink with
+    # a regular file and failed the next switch with "would be clobbered".
+    # Vencord rewrites settings/settings.json whenever a plugin is toggled,
+    # so it gets the same treatment before it bites. Removing a key from the
+    # JSON files here no longer removes it from the host.
+    mutableSettings = true;
+    vencord.mutableSettings = true;
   };
 
   systemd.user.services.vesktop = {
