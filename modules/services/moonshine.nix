@@ -53,27 +53,28 @@ let
   # The Desktop entry's command: Umbriel, nested inside Moonshine's
   # per-stream compositor. Moonshine launches each app with WAYLAND_DISPLAY
   # and DISPLAY pointing at that compositor, and a plain `umbriel` started
-  # that way picks wlroots' Wayland backend by itself and nests. In nested
-  # mode it also leaves the systemd user environment alone (server.cpp runs
-  # its session-sync command only `if (!m_nested)`), so it can never take
-  # over a local login's session on its own.
+  # that way picks wlroots' Wayland backend by itself and nests.
   #
-  # Not `start-umbriel` (the session's Exec): under a transient user unit it
-  # takes its MANAGERPID branch and execs plain `umbriel` anyway, and its
-  # other branch starts umbriel.service, the *local* session's unit, which a
-  # stream has no business touching.
+  # Since Moonshine 0.20 every app runs in a bubblewrap sandbox that has a
+  # systemd user manager and session bus of its own, in a private
+  # $XDG_RUNTIME_DIR, started on a Moonshine target rather than
+  # default.target (src/sandbox/user_manager.rs; it needs the service's
+  # Delegate=yes, which upstream's module sets). That is upstream's answer
+  # for exactly this case — TIPS.md, "Run a desktop environment", with
+  # `start-cosmic` — and it settles what this wrapper used to guard by hand:
+  # `systemctl --user` in here reaches the sandbox's manager, never the
+  # desktop's, so a stream can neither take over nor tear down a local
+  # login's session, and the sandbox's init stops the whole session when the
+  # stream ends. The old "a local login owns graphical-session.target, so
+  # degrade to a bare compositor" branch and its umbriel-shutdown.target
+  # trap went with it (docs/decisions.md has the history).
   #
-  # So the session wiring that umbriel.service would otherwise do is done
-  # here by hand, from Umbriel's own startup command (`umbriel -s <cmd>`)
-  # rather than before it: the values to publish are the *nested* instance's
-  # WAYLAND_DISPLAY and UMBRIEL_SOCKET, not Moonshine's, and they don't exist
-  # until Umbriel is up. Umbriel exports them, plus XDG_CURRENT_DESKTOP, into
-  # that child's environment (verified on theseus, 2026-10-20).
-  #
-  # Until 2026-10-20 this was a nested niri, which needed more of this by
-  # hand (`niri --session` strips the very variables that make it nest, and
-  # nested niri sets no XDG_CURRENT_DESKTOP); docs/decisions.md has that
-  # history.
+  # Still not `start-umbriel`: its MANAGERPID branch execs plain `umbriel`
+  # with no session wiring, and which branch it takes depends on how the
+  # sandbox's init happens to spawn it. The wiring is done here instead,
+  # from Umbriel's own startup command (`umbriel -s <cmd>`) rather than
+  # before it, because the values to publish are the *nested* instance's
+  # WAYLAND_DISPLAY and UMBRIEL_SOCKET, which don't exist until it is up.
 
   # The variables Umbriel's own native session publishes
   # (sessionEnvironmentCommand() in server.cpp), verbatim. Publishing them
@@ -81,15 +82,27 @@ let
   # attach to the streamed compositor instead of nothing.
   sessionEnv = "WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE UMBRIEL_SOCKET";
 
-  # Run inside the nested Umbriel, as its startup command, and only when the
-  # wrapper below decided this stream owns the session (see there).
   desktopStartup = pkgs.writeShellScript "moonshine-desktop-startup" ''
     export PATH=/run/current-system/sw/bin:$PATH
 
-    if [ "''${MOONSHINE_OWNS_SESSION:-}" != "1" ]; then
-      echo "moonshine: graphical-session.target already belongs to a local" \
-           "login; streaming a bare Umbriel without the shell. Log out locally" \
-           "for a full desktop." >&2
+    # Only wire the session into a user manager that is the sandbox's own.
+    # Moonshine falls back to the *desktop's* session bus when its private
+    # manager doesn't get ready (DBUS_SESSION_BUS_ADDRESS then names
+    # .moonshine-host-bus), and gives no private manager at all without
+    # Delegate=yes. Either way the publishing below would reach the real
+    # session — dbus-update-activation-environment would point the desktop's
+    # D-Bus activation at this nested compositor — so degrade to a bare
+    # Umbriel instead, as the pre-sandbox wrapper did beside a local login.
+    # The sandbox has its own PID namespace and /proc, so a `systemd`
+    # process is visible here only if it is the sandbox's manager.
+    case "''${DBUS_SESSION_BUS_ADDRESS:-}" in
+      *.moonshine-host-bus*) private=0 ;;
+      *) pgrep -u "$(id -u)" -x systemd >/dev/null && private=1 || private=0 ;;
+    esac
+    if [ "$private" != 1 ]; then
+      echo "moonshine: no private user manager in this sandbox; streaming a" \
+           "bare Umbriel without the shell rather than touching the desktop's" \
+           "session. Check journalctl -u moonshine for why." >&2
       exit 0
     fi
 
@@ -104,54 +117,17 @@ let
     systemctl --user start umbriel-session.target
   '';
 
-  desktopSession = pkgs.writeShellScript "moonshine-desktop" ''
-    export PATH=/run/current-system/sw/bin:$PATH
-
-    # Whether this stream is allowed to drive the session, decided *before*
-    # Umbriel starts. graphical-session.target is per-user, not per-seat, so
-    # a local login already owns it; taking it over would move Noctalia to
-    # the stream, and tearing it down at the end of the stream would kill the
-    # session on the physical screen. Neither is ours to do, so when it is
-    # already active this degrades to a bare nested Umbriel — no shell, but
-    # a compositor that renders, which is still a usable remote desktop.
-    # Headless — the case lingering exists for — takes the other branch and
-    # gets the full session.
-    if systemctl --user -q is-active graphical-session.target; then
-      export MOONSHINE_OWNS_SESSION=0
-    else
-      export MOONSHINE_OWNS_SESSION=1
-      # Tear the session down when the stream ends, the way start-umbriel
-      # does: umbriel-shutdown.target Conflicts= graphical-session.target, so
-      # one job stops everything attached to it. Not `exec umbriel` below,
-      # precisely so this trap still has a shell to run in.
-      #
-      # --no-block, unlike start-umbriel: this trap runs while Moonshine is
-      # *stopping* this very unit, and a blocking start of that job waits on
-      # a transaction that can't finish until this unit has stopped. Tested
-      # on the desktop (2026-10-20), it hung until the 90-second stop timeout
-      # SIGKILLed the trap, before it could unset the environment below.
-      trap '
-        systemctl --user start --no-block --job-mode=replace-irreversibly umbriel-shutdown.target || true
-        systemctl --user unset-environment ${sessionEnv} || true
-      ' EXIT
-    fi
-
-    umbriel -s ${desktopStartup}
-  '';
-
-  # Where the streamed user's per-launcher data lives. Read off the user
-  # rather than written out, so this can't drift from modules/system/users.nix.
-  # Moonshine does expand $HOME in these paths itself, but only because the
-  # daemon happens to run as this user — the path is a fact about the config,
-  # not about the process, so it is stated outright.
-  homeDir = config.users.users.${vars.user.name}.home;
-
-  # Steam is single-instance per user, so any steam:// URL handed to a Steam
-  # that is already running is forwarded to *it* — the game opens on the
-  # physical screen and the stream fails with a 503. Upstream's recommended
-  # workaround (TIPS.md, issue #134): ask a running Steam to quit, then wait up
-  # to ~30s for it to actually go away. Needed identically by the Big Picture
-  # entry and by every game the Steam scanner finds, hence a binding.
+  # Steam is single-instance per user, so a steam:// URL handed to a Steam
+  # that is already running is forwarded to *it* — Big Picture opens on the
+  # physical screen instead of in the stream. Upstream's recipe (TIPS.md,
+  # "Close a desktop Steam before streaming Steam", issue #134): ask a
+  # running Steam to quit, then wait up to ~30s for it to go away. Pre
+  # commands run *outside* the sandbox, which is what lets this see the
+  # desktop's Steam at all.
+  #
+  # Upstream's other answer, a `profile` (a separate home folder for the
+  # streamed app), was passed over: it would be a second Steam install with
+  # its own login and none of the library on ~/.local/share/Steam.
   steamShutdown = [
     [
       "/run/current-system/sw/bin/bash"
@@ -300,11 +276,9 @@ in
               # here: Mutter grabs the DRM device rather than nesting, and
               # GNOME 49 removed --nested outright.
               #
-              # See desktopSession above for why this is a wrapper rather
-              # than the session's own start-umbriel, and for the guard that
-              # keeps a stream from taking over a local login: the two share
-              # one user manager, so only a headless stream — the case
-              # lingering exists for — gets the full session.
+              # See desktopStartup above for the session wiring, and for why
+              # the sandbox makes a full Noctalia session safe to start here
+              # even while someone is logged in locally.
               title = "Desktop";
               # Umbriel ships no icon of its own. Papirus' generic
               # devices/video-display is the obvious stand-in but is a
@@ -312,23 +286,15 @@ in
               # disappears into Moonlight's own dark app grid; this one says
               # "remote desktop" and is legible there.
               boxart = boxart "desktop" "64x64/apps/preferences-desktop-remote-desktop.svg";
-              # The AppId= argument is not for the wrapper, which ignores its
-              # arguments: it is what lets the keyboard reach the stream.
-              # Moonshine's compositor runs with steam_mode on (its default,
-              # and server-wide, so turning it off would change the Steam and
-              # Heroic streams too), which makes focus Steam-controlled: only
-              # a window with a Steam game id is a focus candidate. Moonshine
-              # finds that id by walking the window's process tree and
-              # scanning each command line for `AppId=<N>`
-              # (scan_cmdline_for_app_id), and the nested Umbriel's parent is
-              # this wrapper. Without it the log reads `No focus candidates;
-              # clearing focus`, keyboard focus is never set, and every key
-              # is dropped while the mouse — routed by position — still
-              # works. The number only has to be non-zero and not Steam's own
-              # (769 is Big Picture); this one is deliberately no real app.
+              # steam_integration is deliberately left off (its default).
+              # Upstream: "With it on, only Steam windows get focus and
+              # keyboard input." It replaced the server-wide steam_mode that
+              # once forced a dummy `AppId=2000000000` argument onto this
+              # command just so the keyboard reached the nested Umbriel.
               command = [
-                "${desktopSession}"
-                "AppId=2000000000"
+                "/run/current-system/sw/bin/umbriel"
+                "-s"
+                "${desktopStartup}"
               ];
               stdout = "journal";
               stderr = "journal";
@@ -336,12 +302,20 @@ in
           ]
           ++ lib.optionals config.features.gaming [
             {
+              # Upstream's own entry, verbatim from the README and nix/README
+              # (0.20). `-steamos3` makes Steam run its SteamOS helpers, which
+              # Moonshine mounts into the sandbox — that is what lets "Switch
+              # to Desktop" in Big Picture's power menu end the stream.
+              # steam_integration is what makes Big Picture's overlay and
+              # focus work; it is per app, so the other entries leave it off.
               title = "Steam";
               boxart = boxart "steam" "64x64/apps/steam.svg";
               command = [
                 "/run/current-system/sw/bin/steam"
+                "-steamos3"
                 "steam://open/bigpicture"
               ];
+              steam_integration = true;
               # See steamShutdown above for why this is needed.
               pre_command = steamShutdown;
               stdout = "journal";
@@ -356,7 +330,10 @@ in
               # rather than assumed — Heroic's main process reads it as
               # `process.argv.includes("--console")`, alongside `--fullscreen`
               # and `--no-gui`. Add `--fullscreen` here too if the window ever
-              # comes up smaller than the stream.
+              # comes up smaller than the stream. Upstream documents Heroic
+              # only as a scanner, so this entry follows the README's generic
+              # application shape; steam_integration stays off, as the README
+              # says it should for anything but Big Picture.
               #
               # A different profile from the entries above, not a different
               # kind of path. Heroic is a Home Manager package
@@ -389,6 +366,13 @@ in
               # inhibitor ("Please retry after closing inhibitors"). The
               # polkit rule below is a separate matter — it grants the
               # *authorization*; -i governs whether other sessions block it.
+              #
+              # Since 0.20 this runs inside the sandbox too. It binds the
+              # host's `/`, so the system bus socket logind listens on is
+              # still there, and polkit identifies the caller by its real
+              # uid — so the rule below should still match. Not yet verified
+              # live; if it starts failing, a pre_command runs outside the
+              # sandbox and is the place to move this to.
               title = "Shutdown";
               boxart = boxart "shutdown" "64x64/apps/system-shutdown.svg";
               command = [
@@ -401,80 +385,14 @@ in
             }
           ];
 
-        # The entries above are the two launchers' own front ends — Big
-        # Picture and Heroic's console mode — which are what you want when
-        # you don't know yet what you're playing. These scanners add the
-        # library itself: one Moonlight card per installed game, launched
-        # directly, so a stream can start in the game rather than three
-        # menus away from it. Moonshine merges scanned entries into the
-        # static list at startup and de-duplicates on (title, command), so
-        # the two can't collide.
-        #
-        # Gated on features.gaming for the same reason the launcher entries
-        # are: on a host streaming without the gaming stack these would
-        # point at binaries that were never installed.
-        #
-        # Scanning happens in the daemon at startup, not at build time — the
-        # generated TOML names the libraries, and installing or removing a
-        # game changes the app list on the next `systemctl restart
-        # moonshine`, with no rebuild.
-        application_scanner = lib.optionals config.features.gaming [
-          {
-            type = "steam";
-
-            # One entry covers both libraries on this machine: steamlocate
-            # reads libraryfolders.vdf from the library named here and then
-            # walks every library it lists, so the games on /mnt/storage are
-            # found too. Box art is deliberately still looked up under
-            # *this* path (appcache/librarycache), which is where Steam
-            # caches art for every library, so the second one needs nothing.
-            library = "${homeDir}/.local/share/Steam";
-
-            # -bigpicture alongside the game, as upstream's own example
-            # does: without it Steam brings up the desktop client window in
-            # the stream's compositor next to the game, and the two compete
-            # for focus. {game_id} is substituted per app by the scanner.
-            command = [
-              "/run/current-system/sw/bin/steam"
-              "-bigpicture"
-              "steam://rungameid/{game_id}"
-            ];
-            pre_command = steamShutdown;
-            stdout = "journal";
-            stderr = "journal";
-          }
-          {
-            type = "heroic";
-
-            # Explicit rather than left to the default. Upstream's default
-            # picks between the native and Flatpak config directories by
-            # probing which exists, from the daemon's own process context —
-            # a runtime guess where this repo can state the answer.
-            config_dir = "${homeDir}/.config/heroic";
-
-            # --no-gui plus a heroic:// URL is Heroic's own launch protocol:
-            # it starts the game without ever drawing the library window.
-            # {app_name} is Heroic's internal game id and {runner} the store
-            # it came from (legendary/gog/nile/sideload), both substituted
-            # per app. Same per-user profile path as the Heroic entry above,
-            # and for the same reason.
-            #
-            # Same single-instance problem Steam has, so the same shape of
-            # answer: a heroic:// URL handed to a Heroic that is already
-            # running is forwarded to *it*, and the game starts on the
-            # physical screen while the stream shows an empty compositor. See
-            # heroicShutdown above for why this asks with SIGTERM and why it
-            # refuses outright when Heroic is mid-download.
-            command = [
-              "/etc/profiles/per-user/${vars.user.name}/bin/heroic"
-              "--no-gui"
-              "heroic://launch?appName={app_name}&runner={runner}"
-            ];
-            pre_command = heroicShutdown;
-            stdout = "journal";
-            stderr = "journal";
-          }
-        ];
+        # No scanners, by operator choice (2026-11-30): Moonlight lists only
+        # the four entries above, and a game is picked from inside Big
+        # Picture or Heroic's console mode rather than from one card per
+        # installed game. Stated as an empty list rather than left out, so
+        # it can't depend on how upstream defaults the field — its Config
+        # default carries a Steam scanner, which today only applies when no
+        # config file is given at all (src/config.rs).
+        application_scanner = [ ];
       };
     };
 
@@ -497,15 +415,16 @@ in
     # enables the option itself — the group exists whatever KDE Connect does —
     # and joins it.
     #
-    # `moonshine` — the group upstream's own polkit rule is scoped to, which
-    # is what lets Moonshine hold a block-type sleep inhibitor for the
-    # duration of a stream. Without it streaming still works, but the host
-    # may suspend mid-session.
+    # *Not* `moonshine`, though the user was in it until 2026-11-30 (for the
+    # sleep inhibitor's polkit rule). Since 0.19.2 upstream's service gets
+    # the group itself (SupplementaryGroups=moonshine), and since 0.20 the
+    # group is also what 72-moonshine-isolation.rules hands the stream's
+    # gamepads to. TIPS.md: with the user in it, "the desktop's games also
+    # get the stream's gamepads", which undoes the sandbox's isolation.
     hardware.uinput.enable = true;
     users.users.${vars.user.name}.extraGroups = [
       "input"
       "uinput"
-      "moonshine"
     ];
 
     # Authorization for the Shutdown app above. Moonshine launches apps from
