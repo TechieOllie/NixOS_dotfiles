@@ -35,18 +35,22 @@ lib.mkIf osConfig.features.gaming {
   # Heroic's own downloader, which writes real directories there — the
   # app-owned mutable state the standing gotchas are about.
   #
-  # The link target is the package root, which is where the Proton tool
-  # tree (proton, toolmanifest.vdf, files/) lives. It was $out/bin until
-  # chaotic's 2026-10 layout change; a stale /bin link dangles silently and
-  # Heroic only says "Wine not found" at launch, so if that returns, check
-  # where `proton` sits in the store path before anything else.
+  # The link target is the package's `steamcompattool` output, which is
+  # where the Proton tool tree (proton, toolmanifest.vdf, files/) lives —
+  # the same shape as proton-ge-bin below. It has moved twice: $out/bin
+  # until chaotic's 2026-10 layout change, then $out itself, until the
+  # 2026-11 rename to proton-cachyos-bin_x86_64_v3 left $out a 113-byte
+  # text stub ("should not be installed into environments"). Either stale
+  # link evaluates green and Heroic only says "Wine not found" at launch,
+  # so if that returns, check where `proton` sits in the store path first.
   #
   # The link names are load-bearing: Heroic stores each game's chosen
   # Proton as a path under this directory (GamesConfig/<id>.json), so
   # renaming a link orphans every game using it. "proton-cachyos" holds
   # the x86-64-v3 build now, and "GE-Proton-latest" is the name Heroic's
   # own downloader used for the copy this replaced.
-  home.file.".config/heroic/tools/proton/proton-cachyos".source = "${pkgs.proton-cachyos_x86_64_v3}";
+  home.file.".config/heroic/tools/proton/proton-cachyos".source =
+    pkgs.proton-cachyos-bin_x86_64_v3.steamcompattool;
   home.file.".config/heroic/tools/proton/GE-Proton-latest".source =
     pkgs.proton-ge-bin.steamcompattool;
 }

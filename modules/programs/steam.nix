@@ -58,7 +58,7 @@
       # ~/.steam by hand, i.e. exactly the app-owned mutable state that
       # this repo's standing gotchas are about.
       extraCompatPackages = [
-        pkgs.proton-cachyos_x86_64_v3
+        pkgs.proton-cachyos-bin_x86_64_v3
         pkgs.proton-ge-bin
       ];
 
