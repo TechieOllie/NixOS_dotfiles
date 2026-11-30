@@ -82,6 +82,8 @@ let
   # attach to the streamed compositor instead of nothing.
   sessionEnv = "WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE UMBRIEL_SOCKET";
 
+  xkb = import ../../lib/xkb.nix vars.system.keyMap;
+
   desktopStartup = pkgs.writeShellScript "moonshine-desktop-startup" ''
     export PATH=/run/current-system/sw/bin:$PATH
 
@@ -254,6 +256,18 @@ in
 
       settings = {
         name = "Moonshine";
+
+        # The stream's keymap, from the same vars.system.keyMap the
+        # compositors use (lib/xkb.nix), so it is AZERTY like the machine.
+        # Left empty, Moonshine (since 0.19) asks systemd-localed for the
+        # host's X11 keymap per stream, and this host reports `us` there:
+        # the X11 layout is never set on it, only console.keyMap and the
+        # compositors' own input config. The Desktop entry's nested Umbriel
+        # applies its own keymap and is unaffected either way; this is for
+        # Steam and Heroic.
+        compositor.keyboard = {
+          inherit (xkb) layout variant;
+        };
 
         # Split rather than one flat list: the two game launchers only exist
         # when features.gaming is on, and features.moonshine is an
