@@ -5629,6 +5629,43 @@ and polkit should see the real uid, but that is reasoning rather than a
 test. If it fails, move the call to a `pre_command`, which runs outside the
 sandbox. Logs: `journalctl -t <title> -e`.
 
+## New Umbriel and Noctalia features after the 2026-11-30 bump
+
+Picked from the bump's changelogs at the operator's request, all validated
+with the *newly locked* Umbriel (`umbriel config validate` from the built
+package, against a copy of the live config; the running, older Umbriel
+rejects every new key as unknown and is no judge of them):
+
+- **theseus's SDR gamut** (`home/umbriel/cfg/layout.toml`):
+  `color_profile = "edid"` and `sdr_gamut = "srgb"` on eDP-1. The panel is
+  wide-gamut (PQ/BT.2020) with HDR off, so untagged SDR was oversaturated.
+  Costs FP16 composition and direct scanout while staged.
+- **The desktop's DP-1 VRR** went from `"always"` to `"fullscreen_any"`. The
+  game window rules still force it on while a game is focused.
+- **Global shortcuts** need nothing declared: xdg-desktop-portal-umbriel now
+  implements the interface and the existing `default=umbriel;gtk` routing
+  reaches it (comment in `modules/desktop/umbriel.nix`).
+- **Color picker**: `Mod+Shift+C` → `noctalia msg color-pick`.
+- **Screenshots back on Noctalia's own tool.** `home/screenshot.nix`
+  (slurp + grim + Satty, 2026-10-05) is deleted: Noctalia now has an
+  annotation editor, and `[shell.screenshot]` reproduces the script's output
+  exactly (`~/Pictures/Screenshots`, `Screenshot_%Y-%m-%d_%H-%M-%S`, no mode
+  suffix, saved and copied, firing on mouse-up). `Mod+Shift+S` captures,
+  `Mod+Ctrl+S` goes through the editor first. The one thing lost is the
+  script's "click the notification to edit": Noctalia's "Screenshot saved"
+  toast offers Open and Show in folder (`notifySaved()` in
+  `src/capture/screenshot_service.cpp`), so editing is decided up front by
+  the key instead. On the desktop, check the Noctalia sidecar for
+  `shell.screenshot` keys set from the UI, which would shadow these.
+
+Validation also caught a **breaking change that eval cannot**: Umbriel's
+`feat(input)!` turned `input.focus.follows_mouse` from a boolean into
+`"off" | "sloppy" | "always"`, and a leftover `true` is *ignored* with a
+warning, i.e. focus-follows-mouse silently goes off. It lives in the
+generated `cfg/input.toml` (`home/umbriel.nix`), not in `home/umbriel/cfg/`,
+which is why a grep of the live files missed it. `"sloppy"` is the old
+`true` per upstream's own diff of the docs.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

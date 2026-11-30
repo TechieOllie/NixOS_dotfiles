@@ -46,6 +46,14 @@ lib.mkIf osConfig.features.umbriel {
 
     # Generated rather than live, because the keyboard layout comes from
     # vars — the same split as niri's cfg/input.kdl.
+    #
+    # follows_mouse was a boolean until Umbriel's 2026-11 `feat(input)!`,
+    # and the new parser *ignores* `true` with a warning, falling back to
+    # "off" — focus-follows-mouse would silently stop. "sloppy" is the old
+    # `true`: focus moves on real pointer motion onto a window. ("always"
+    # also refocuses under a still pointer after layout changes, which the
+    # boolean never did.) Being generated, this file is easy to miss when
+    # grepping home/umbriel/cfg/; check it with `umbriel config validate`.
     "umbriel/cfg/input.toml".text = ''
       [input.keyboard]
       layout = "${xkb.layout}"
@@ -56,7 +64,7 @@ lib.mkIf osConfig.features.umbriel {
       natural_scroll = true
 
       [input.focus]
-      follows_mouse = true
+      follows_mouse = "sloppy"
     '';
   };
 }

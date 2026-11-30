@@ -24,6 +24,12 @@
     programs.umbriel.enable = true;
 
     # Upstream routes every portal interface to its own portal, then GTK's.
+    # That covers GlobalShortcuts with no setting here: since the 2026-11-30
+    # bump xdg-desktop-portal-umbriel implements it, so an app can register
+    # a shortcut that fires while unfocused (push-to-talk, recorder hotkeys).
+    # Each new one needs a physical approval key press the first time; to
+    # rebind or disable one, `[global_shortcuts."<app-id>"]` in
+    # home/umbriel/cfg/ (Umbriel's configuration.md, "Global shortcuts").
     # programs.niri additionally sends Secret to gnome-keyring, and nothing
     # here would otherwise: an app asking the Secret portal for a key (a
     # Flatpak, or anything libsecret-over-portal) would get no answer. The

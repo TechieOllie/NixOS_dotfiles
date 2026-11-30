@@ -249,6 +249,23 @@ in
           # deliberately not Nix-managed.
           greeter_sync.auto_sync = true;
 
+          # Noctalia's own screenshot tool, bound in the compositors'
+          # keybinds (Mod+Shift+S, and Mod+Ctrl+S through the annotation
+          # editor). It replaced home/screenshot.nix (slurp + grim + Satty)
+          # on 2026-11-30, once Noctalia had a built-in annotation editor;
+          # these keep that script's output exactly. Region capture still
+          # fires on mouse-up (confirm_region and show_cursor stay at their
+          # false defaults, as slurp and grim behaved), saving and clipboard
+          # copy are both on by default, and the screen freezes during
+          # selection (freeze_screen's default), which slurp never did.
+          screenshot = {
+            directory = "~/Pictures/Screenshots";
+            # strftime, without extension; the script's own naming.
+            filename_pattern = "Screenshot_%Y-%m-%d_%H-%M-%S";
+            # Otherwise every name gains -region/-annotated/-window.
+            append_mode_suffix = false;
+          };
+
           launcher = {
             # Trigger character for the launcher's provider prefixes, so
             # ":emo" reaches the emoji provider. Upstream's default is "/",

@@ -39,6 +39,6 @@ lib.mkIf config.features.desktop {
   # wl-clipboard is the session's clipboard CLI. Anything that reads or
   # writes the clipboard by shelling out to wl-copy/wl-paste from PATH
   # (Claude Code's image paste is what found the gap) needs it installed,
-  # not just carried inside one script's closure like home/screenshot.nix.
+  # not just carried inside some package's closure.
   environment.systemPackages = [ pkgs.wl-clipboard ];
 }
