@@ -249,11 +249,13 @@ in
           # deliberately not Nix-managed.
           greeter_sync.auto_sync = true;
 
-          # Noctalia's own screenshot tool, bound in the compositors'
-          # keybinds (Mod+Shift+S, and Mod+Ctrl+S through the annotation
-          # editor). It replaced home/screenshot.nix (slurp + grim + Satty)
-          # on 2026-11-30, once Noctalia had a built-in annotation editor;
-          # these keep that script's output exactly. Region capture still
+          # Noctalia's own screenshot tool, bound to Mod+Shift+S in the
+          # compositors' keybinds. It replaced home/screenshot.nix (slurp +
+          # grim + Satty) on 2026-11-30, once Noctalia had a built-in
+          # annotation editor; the output keeps that script's path and
+          # naming. Every capture opens the editor first (annotate), by
+          # operator choice: Enter/Done saves and copies, Escape discards,
+          # and Ctrl+C / Ctrl+S copy or save from inside it. Region capture still
           # fires on mouse-up (confirm_region and show_cursor stay at their
           # false defaults, as slurp and grim behaved), saving and clipboard
           # copy are both on by default, and the screen freezes during
@@ -264,6 +266,7 @@ in
             filename_pattern = "Screenshot_%Y-%m-%d_%H-%M-%S";
             # Otherwise every name gains -region/-annotated/-window.
             append_mode_suffix = false;
+            annotate = true;
           };
 
           launcher = {

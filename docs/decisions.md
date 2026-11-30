@@ -5636,10 +5636,14 @@ with the *newly locked* Umbriel (`umbriel config validate` from the built
 package, against a copy of the live config; the running, older Umbriel
 rejects every new key as unknown and is no judge of them):
 
-- **theseus's SDR gamut** (`home/umbriel/cfg/layout.toml`):
-  `color_profile = "edid"` and `sdr_gamut = "srgb"` on eDP-1. The panel is
-  wide-gamut (PQ/BT.2020) with HDR off, so untagged SDR was oversaturated.
-  Costs FP16 composition and direct scanout while staged.
+- **theseus's SDR gamut: tried and removed the same day.** `color_profile =
+  "edid"` and `sdr_gamut = "srgb"` on eDP-1 went in on the assumption that
+  a panel advertising PQ/BT.2020 is wide-gamut. Once live, `umbriel color`
+  read its EDID primaries as r 0.644,0.332 g 0.300,0.609 b 0.143,0.051,
+  i.e. sRGB to within about 1%: BT.2020 is only the HDR signal it accepts.
+  The mapping was near-identity and still cost FP16 composition and direct
+  scanout, so it was taken out. Check `panel_primaries` before assuming a
+  panel's gamut from its HDR capabilities.
 - **The desktop's DP-1 VRR** went from `"always"` to `"fullscreen_any"`. The
   game window rules still force it on while a game is focused.
 - **Global shortcuts** need nothing declared: xdg-desktop-portal-umbriel now
@@ -5650,12 +5654,12 @@ rejects every new key as unknown and is no judge of them):
   (slurp + grim + Satty, 2026-10-05) is deleted: Noctalia now has an
   annotation editor, and `[shell.screenshot]` reproduces the script's output
   exactly (`~/Pictures/Screenshots`, `Screenshot_%Y-%m-%d_%H-%M-%S`, no mode
-  suffix, saved and copied, firing on mouse-up). `Mod+Shift+S` captures,
-  `Mod+Ctrl+S` goes through the editor first. The one thing lost is the
-  script's "click the notification to edit": Noctalia's "Screenshot saved"
-  toast offers Open and Show in folder (`notifySaved()` in
-  `src/capture/screenshot_service.cpp`), so editing is decided up front by
-  the key instead. On the desktop, check the Noctalia sidecar for
+  suffix, saved and copied). `Mod+Shift+S` captures; a separate
+  `Mod+Ctrl+S` through the editor was dropped the same day for
+  `annotate = true`, so every capture opens the editor (operator's choice).
+  The script's "click the notification to edit" has no equivalent:
+  Noctalia's "Screenshot saved" toast offers Open and Show in folder
+  (`notifySaved()` in `src/capture/screenshot_service.cpp`). On the desktop, check the Noctalia sidecar for
   `shell.screenshot` keys set from the UI, which would shadow these.
 
 Validation also caught a **breaking change that eval cannot**: Umbriel's

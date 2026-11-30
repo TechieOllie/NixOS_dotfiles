@@ -29,11 +29,10 @@
 "Mod+Z" = { action = "spawn zen-beta || zen-twilight || zen", repeat = false }
 "Mod+B" = { action = "spawn obsidian", repeat = false }
 "Mod+E" = { action = "spawn nautilus", repeat = false }
-# Screenshots: Noctalia's own tool ([shell.screenshot] in home/noctalia.nix).
-# Plain saves and copies on mouse-up; Mod+Ctrl+S opens the annotation
-# editor first (Enter/Done saves and copies, Escape discards).
+# Screenshots: Noctalia's own tool ([shell.screenshot] in home/noctalia.nix),
+# which opens its annotation editor after the region is picked (Enter/Done
+# saves and copies, Escape discards).
 "Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
-"Mod+Ctrl+S" = { action = "spawn noctalia msg screenshot-region --annotate", repeat = false }
 # Freezes every monitor and copies one pixel's colour as #RRGGBB.
 "Mod+Shift+C" = { action = "spawn noctalia msg color-pick", repeat = false }
 

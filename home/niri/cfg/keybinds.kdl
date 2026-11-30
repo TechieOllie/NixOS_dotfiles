@@ -149,10 +149,9 @@ binds {
     Mod+W                               { toggle-column-tabbed-display; }
 
     // ─── Screenshots ───
-    // Noctalia's own tool ([shell.screenshot] in home/noctalia.nix); the
-    // second opens its annotation editor first.
+    // Noctalia's own tool ([shell.screenshot] in home/noctalia.nix), which
+    // opens its annotation editor after the region is picked.
     Mod+Shift+S                         { spawn "noctalia" "msg" "screenshot-region"; }
-    Mod+Ctrl+S                          { spawn "noctalia" "msg" "screenshot-region" "--annotate"; }
     Mod+Shift+C                         { spawn "noctalia" "msg" "color-pick"; }
     // Replay buffer (home/gpu-screen-recorder.nix), on ShadowPlay's own keys.
     // Only the gaming host has `replay`; elsewhere these spawn nothing.

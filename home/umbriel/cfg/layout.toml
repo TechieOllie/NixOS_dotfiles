@@ -25,15 +25,10 @@ scale = 1.6
 # artifacting but not the black screen, so HDR went back off and PSR back on.
 # No bit_depth if it is turned on again: the HDR format is 10-bit by itself.
 hdr = "off"
-# The same wide gamut means untagged SDR — nearly everything, with HDR off —
-# is read in the panel's own primaries and comes out oversaturated. These two
-# characterize the panel from its EDID and map SDR from sRGB into it
-# (Umbriel's "Color profile and SDR gamut", 2026-11). The cost is FP16
-# composition and no direct scanout while it is staged, so more GPU work and
-# some battery; `umbriel color` should report `mapping staged`. They act on
-# SDR composition only, so turning HDR back on makes them inert, not wrong.
-color_profile = "edid"
-sdr_gamut = "srgb"
+# No color_profile/sdr_gamut: PQ/BT.2020 is only the HDR signal it accepts.
+# Its EDID primaries are sRGB to within ~1% (`umbriel color` with
+# color_profile = "edid", 2026-11-30), so SDR mapping was near-identity and
+# only cost FP16 composition and direct scanout. Tried and removed that day.
 
 # The desktop's two monitors, keyed by monitor identity rather than
 # connector: theseus's USB-C outputs are DP-n too, so an [output.DP-1] table
