@@ -5617,7 +5617,31 @@ also left the `moonshine` group: since 0.19.2 the service gets it through
 gamepads to the desktop (TIPS.md, "Keep the stream's gamepads away from the
 desktop"). The group change takes a reboot, like the `uinput` one above.
 
-Eval-only so far. To verify on the desktop: the Desktop stream comes up
+**Verified live 2026-11-30**, streaming from theseus after a switch and
+reboot of the desktop: the Desktop entry headless and beside a local login
+(full Noctalia session in the stream, the local one untouched), Steam's
+Big Picture with a pad, Heroic's console mode, and Shutdown (which took a
+while; not yet investigated). The user is out of `moonshine` (`id`), and
+the service runs with `Delegate=yes`, `DelegateSubgroup=main` and
+`SupplementaryGroups=video moonshine`. Moonshine's first start at boot
+fails its health check (`No render nodes found in /dev/dri` at 8.2 s,
+amdgpu up at ~10 s) and its `Restart=on-failure` succeeds 7 s later; seen
+before this bump too, left alone.
+
+**Accepted limitation: no controller in Heroic's console mode.** The
+sandbox mounts `/run` without udev's database on purpose
+(`src/sandbox/launcher.rs`: "SDL then lists only the devices it can
+see"), and marks itself a container (`/run/host/container-manager`) so SDL
+watches `/dev/input` with inotify instead — which is why Steam works.
+Chromium's Gamepad API, and so Electron's and Heroic's, enumerates only
+through libudev and keeps devices whose udev properties say
+`ID_INPUT_JOYSTICK=1`, which live in the hidden `/run/udev/data`. No
+Moonshine setting exposes it, and no upstream issue existed. Considered and
+declined by the operator: Heroic's "Add to Steam" to launch its games from
+Big Picture, an upstream report, and pinning Moonshine to 0.19.2 (loses the
+sandbox the Desktop entry now relies on).
+
+What was to be verified on the desktop: the Desktop stream comes up
 with Noctalia, both headless and beside a local login (the latter is the
 case that matters: check the local session keeps its bar, and that
 `journalctl -u moonshine` has no `Applications get no systemd user
@@ -5669,6 +5693,11 @@ warning, i.e. focus-follows-mouse silently goes off. It lives in the
 generated `cfg/input.toml` (`home/umbriel.nix`), not in `home/umbriel/cfg/`,
 which is why a grep of the live files missed it. `"sloppy"` is the old
 `true` per upstream's own diff of the docs.
+
+Verified live on theseus 2026-11-30: the colour picker, focus-follows-mouse
+on "sloppy", and the screenshot editor on Mod+Shift+S; on the desktop,
+`umbriel config validate` is clean and its Noctalia sidecar has no
+`shell.screenshot` keys.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
