@@ -26,6 +26,18 @@ lib.mkIf config.features.printing {
     openFirewall = true;
   };
 
+  # openresolv signals Avahi (SIGHUP) on every DNS change. Avahi 0.8 writes its
+  # PID file before it handles that signal, so one landing during startup kills
+  # it. The reload only matters for wide-area DNS and publishing, both off here.
+  networking.resolvconf.extraConfig = ''
+    avahi_daemon_pidfile=/nonexistent
+  '';
+
+  # The unit's sandbox stops Avahi deleting a stale PID file, so one unclean
+  # exit blocks every later start (nixpkgs#554650). "+" runs this outside it.
+  systemd.services.avahi-daemon.serviceConfig.ExecStartPre =
+    "+${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
+
   # Scanning. Rides the same features.printing flag rather than a separate
   # one: every host that wants network printer discovery here also wants
   # network scanner discovery, and CUPS/Avahi's discovery story already
