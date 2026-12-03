@@ -5777,6 +5777,28 @@ ls -la /run/avahi-daemon
 **When to remove it.** The `ExecStartPre` once nixpkgs#554650 is fixed; the
 openresolv setting once nixpkgs ships an Avahi with avahi/avahi#73.
 
+## The Plymouth boot splash (2026-12-03)
+
+X-Plymouth (classic variant) on every host but the VM, from
+`modules/system/plymouth.nix`. It replaced `nixos-chase-glitch`, tried first,
+because the operator wanted startup information on screen: of the 18 NixOS
+themes whose scripts were checked, X-Plymouth is the only one that draws
+systemd's status updates (`SetUpdateStatusFunction`).
+
+- Only its package is used. Its NixOS module enables Plymouth at normal
+  priority (the VM opts out) and drives the backlight.
+- **The LUKS prompt would otherwise read AZERTY as US.** Plymouth takes its
+  layout from `XKBLAYOUT` in `/etc/vconsole.conf`, NixOS writes only `KEYMAP`,
+  and xkbcommon then falls back to US. `plymouth.use-legacy-input` makes it
+  read the console instead. Read from Plymouth's source, and tested on
+  theseus by running `plymouthd` on a free VT with that parameter: the typed
+  text came back as AZERTY. A passphrase typed at a real boot is untested.
+- theseus's panel gets Plymouth's 2x scale, which enlarges images and so
+  softens them. `DeviceScale=1` keeps them sharp but leaves the prompt tiny;
+  fixing that needs a theme patch, which the operator declined.
+- The desktop's and inotmac's GPU drivers aren't in the initrd, so the splash
+  may start late there. Adding them would grow every initrd on the ESP.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

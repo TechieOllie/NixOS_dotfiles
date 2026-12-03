@@ -33,6 +33,9 @@
   # autodetection finds nothing to monitor (modules/system/disk-health.nix).
   services.smartd.enable = false;
 
+  # No boot splash: a plain boot log is more useful on the test machine.
+  boot.plymouth.enable = false;
+
   # ── Non-interactive testing ─────────────────────────────────────────────
   #
   # Everything below exists so this host can be driven end-to-end over SSH

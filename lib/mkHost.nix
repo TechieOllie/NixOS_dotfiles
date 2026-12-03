@@ -17,6 +17,7 @@
   nix-index-database,
   umbriel,
   nixos-hardware,
+  x-plymouth,
 }:
 { system, hostPath }:
 let
@@ -46,6 +47,7 @@ nixpkgs.lib.nixosSystem {
       nix-citizen
       umbriel
       nixos-hardware
+      x-plymouth
       ;
   };
   modules = [

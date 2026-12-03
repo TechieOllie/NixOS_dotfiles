@@ -6,6 +6,7 @@
   # duplicating it.
   imports = [
     ../modules/system/boot.nix
+    ../modules/system/plymouth.nix
     ../modules/system/nix.nix
     ../modules/system/networking.nix
     ../modules/system/users.nix

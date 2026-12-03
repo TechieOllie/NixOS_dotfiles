@@ -119,6 +119,10 @@ in
       }
     );
 
+  # Boot splash logo for the 1440p main monitor. Both monitors share one
+  # size, so it is larger (43% of the width) on the 1080p one.
+  boot.plymouth.logoWidth = 819;
+
   # Fan curves, clock and power limits for the Radeon RX 6600. amdgpu
   # itself needs nothing declared — the kernel driver and Mesa's RADV are
   # already the default — so this is the only GPU-specific config the

@@ -99,6 +99,11 @@
     vaapiDriver = "intel-media-driver";
   };
 
+  # Boot splash logo: drawn at 920 of the panel's 2880 pixels, since Plymouth
+  # doubles everything on a screen this dense. That softens it slightly, but
+  # keeps the password prompt and startup list readable.
+  boot.plymouth.logoWidth = 460;
+
   # Panel self-refresh off. With PSR2 (the driver's default for this panel)
   # some logins showed a few seconds of "loose cable" artifacting at the
   # switch into the HDR format; with PSR off, HDR logins were clean, and

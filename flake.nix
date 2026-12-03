@@ -142,6 +142,13 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # The Plymouth theme. Source only: modules/system/plymouth.nix builds its
+    # package with our pkgs and skips its NixOS module.
+    x-plymouth = {
+      url = "github:x-tech-laboratories/X-Plymouth";
+      flake = false;
+    };
   };
 
   outputs =
@@ -162,6 +169,7 @@
       nix-index-database,
       umbriel,
       nixos-hardware,
+      x-plymouth,
       ...
     }:
     let
@@ -186,6 +194,7 @@
           nix-index-database
           umbriel
           nixos-hardware
+          x-plymouth
           ;
       };
 

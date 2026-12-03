@@ -508,6 +508,7 @@
         "noctalia-greeter": "noctalia-greeter",
         "sops-nix": "sops-nix",
         "umbriel": "umbriel",
+        "x-plymouth": "x-plymouth",
         "zen-browser": "zen-browser"
       }
     },
@@ -584,6 +585,22 @@
         "owner": "noctalia-dev",
         "ref": "cachix",
         "repo": "umbriel",
+        "type": "github"
+      }
+    },
+    "x-plymouth": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795860278,
+        "narHash": "sha256-uBPPLVDZ0nTvYddRCWSJ5VVBhR93FSyz9IELnWSS6O8=",
+        "owner": "x-tech-laboratories",
+        "repo": "X-Plymouth",
+        "rev": "56fbdbf808c4cb1c51b7016489761b6adc525d80",
+        "type": "github"
+      },
+      "original": {
+        "owner": "x-tech-laboratories",
+        "repo": "X-Plymouth",
         "type": "github"
       }
     },
