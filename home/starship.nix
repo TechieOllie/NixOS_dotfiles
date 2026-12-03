@@ -20,7 +20,8 @@
 #   - every other host (inotmac): no template pass ever runs,
 #     so without Home Manager writing the file Starship silently falls back
 #     to its built-in default prompt. `prompt` is called with static named
-#     colours and becomes programs.starship.settings.
+#     colours and becomes programs.starship.settings. Desktop hosts use
+#     this same version for shells reached over SSH.
 #
 # This replaced a hand-synced pair (a checked-in .tmpl plus a static copy
 # here), which had already drifted once: the port lost the Python glyph
@@ -160,17 +161,30 @@ let
     muted = "{{colors.outline.default.hex}}";
     error = "{{colors.error.default.hex}}";
   });
-in
-{
-  programs.starship.enable = true;
 
-  programs.starship.settings = lib.mkIf (!osConfig.features.desktop) (prompt {
+  # The terminal's own palette, whichever terminal is looking at it.
+  namedPrompt = prompt {
     frame = "blue";
     path = "cyan";
     accent = "purple";
     muted = "bright-black";
     error = "red";
-  });
+  };
+  sshConfig = (pkgs.formats.toml { }).generate "starship-ssh.toml" namedPrompt;
+in
+{
+  programs.starship.enable = true;
+
+  programs.starship.settings = lib.mkIf (!osConfig.features.desktop) namedPrompt;
+
+  # Over SSH, a desktop host uses the named colours too, so the prompt takes
+  # on the connecting terminal's palette instead of this host's wallpaper.
+  # In .zshrc because Home Manager exports STARSHIP_CONFIG itself, earlier.
+  programs.zsh.initContent = lib.mkIf osConfig.features.desktop ''
+    if [[ -n "$SSH_CONNECTION" ]]; then
+      export STARSHIP_CONFIG=${sshConfig}
+    fi
+  '';
 
   # No post_hook needed: Starship re-reads its config file on every
   # prompt, no daemon/signal to restart. Gated on the same flag as
