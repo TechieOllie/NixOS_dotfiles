@@ -5712,6 +5712,71 @@ on "sloppy", and the screenshot editor on Mod+Shift+S; on the desktop,
 `umbriel config validate` is clean and its Noctalia sidecar has no
 `shell.screenshot` keys.
 
+## Avahi's stale PID file failing inotmac's switch (2026-12-03)
+
+**Symptom.** `nixos-rebuild switch` on inotmac ended with status 4:
+`avahi-daemon.service` and `resolvconf.service` had failed. The new system
+was active anyway, and the update was not the cause. Retrying did not help.
+
+**What happened.**
+
+1. At boot, Avahi logged `starting up` and, about 10 ms later, systemd logged
+   `Deactivated successfully`. Its PID file, `/run/avahi-daemon/pid`, stayed
+   behind. The journal shows the same on 2026-11-23: 2 of the last 9 boots.
+2. During the switch, Avahi could not delete that file and quit with
+   `Failed to create PID file: File exists`. It deletes the file as root,
+   but the unit has no `CAP_DAC_OVERRIDE` and the folder belongs to `avahi`.
+3. openresolv's Avahi hook signalled the dead process, got `No such process`,
+   and failed resolvconf too.
+
+**Why Avahi dies at boot (likely, not proven).** openresolv sends Avahi a
+SIGHUP on every DNS change, and both units start at the same time. Avahi 0.8
+writes its PID file before it handles SIGHUP, so an early one kills it.
+systemd counts that as a clean exit. The journal never names the signal.
+Avahi merged a fix in 2023 (avahi/avahi#73), but 0.8 is still the latest
+release. The PID file half is nixpkgs#554650, still open.
+
+**Fix**, in `modules/services/printing.nix` (inotmac, theseus, desktop):
+
+- `avahi_daemon_pidfile=/nonexistent` in `networking.resolvconf.extraConfig`,
+  so openresolv never signals Avahi. The cost is no reload on a DNS change,
+  which only matters for `wideArea` or publishing, both off here. Changes to
+  `/etc/avahi/services` now need a manual restart.
+- An `ExecStartPre` that deletes the PID file. Its `+` is required: without
+  it the command runs inside the sandbox and is denied.
+
+**Ruled out.**
+
+- Making resolvconf start after Avahi: it delays the network, does not clean
+  up a stale file, and does not cover later Avahi restarts.
+- `RuntimeDirectory=avahi-daemon`: another NixOS config
+  (olafkfreund/nixarchy#928) reports that it stops Avahi starting at all.
+- Restarting Avahi automatically: not needed once the signal is gone, and
+  `cups-browsed` is bound to Avahi, so it would not come back by itself.
+
+Moonshine is unaffected: it has its own mDNS responder (`mdns-sd`).
+
+**Tested** in a throwaway NixOS VM test, standard setup against the fix: the
+fix gets no SIGHUP on `resolvconf -u`, and both services recover after Avahi
+is killed with SIGKILL, where the standard setup fails. The boot crash itself
+was not reproduced. Switched on inotmac the same day, with `avahi-daemon` and
+`cups-browsed` active. Still open: several more boots there, and the switch
+on theseus and the desktop.
+
+**If it comes back**, run these before rebooting or restarting Avahi:
+
+```bash
+journalctl -b -o short-precise -u avahi-daemon -u resolvconf -u cups-browsed
+ls -la /run/avahi-daemon
+```
+
+- `Deactivated successfully` right after `starting up`: something other than
+  openresolv's signal is killing it.
+- `Failed to create PID file: File exists`: the `ExecStartPre` is not working.
+
+**When to remove it.** The `ExecStartPre` once nixpkgs#554650 is fixed; the
+openresolv setting once nixpkgs ships an Avahi with avahi/avahi#73.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
