@@ -5797,7 +5797,10 @@ systemd's status updates (`SetUpdateStatusFunction`).
   softens them. `DeviceScale=1` keeps them sharp but leaves the prompt tiny;
   fixing that needs a theme patch, which the operator declined.
 - The desktop's and inotmac's GPU drivers aren't in the initrd, so the splash
-  may start late there. Adding them would grow every initrd on the ESP.
+  may start late there. Adding them would grow every initrd on the ESP. On
+  the desktop (2026-12-03) amdgpu came up about 10 s into a 26 s splash, and
+  the logo and list still showed at a good size on both monitors. It looks
+  good on inotmac too, by the operator's report.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
