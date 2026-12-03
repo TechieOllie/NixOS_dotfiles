@@ -5902,6 +5902,9 @@ state. Where a fuller write-up exists, the entry points at it.
   normal.
 - `liz`, `regis` and `jolan` have since all logged in and their sessions
   work.
+- 2026-12-03: the OfficeJet declared as the default printer
+  (`HP_OfficeJet_4650_series`), with the same queue and PPD as the desktop
+  and cups-browsed off. A test page printed.
 
 **`theseus`**
 
