@@ -1,4 +1,9 @@
-{ config, vars, ... }:
+{
+  config,
+  pkgs,
+  vars,
+  ...
+}:
 {
   imports = [
     ./features.nix
@@ -52,6 +57,29 @@
     vars.user.name
   ]
   ++ map (u: u.name) vars.extraUsers;
+
+  # The household OfficeJet, as the default printer for all four accounts.
+  # Same queue as the desktop's, and the same vendored PPD: see that host's
+  # default.nix for why `model = "everywhere"` is not used. cups-browsed is off
+  # because it would add a second queue for this printer.
+  services.printing.drivers = [
+    (pkgs.runCommand "officejet-4650-ppd" { } ''
+      install -Dm644 ${../../assets/officejet-4650.ppd} $out/share/cups/model/officejet-4650.ppd
+    '')
+  ];
+  hardware.printers = {
+    ensurePrinters = [
+      {
+        name = "HP_OfficeJet_4650_series";
+        description = "HP OfficeJet 4650";
+        deviceUri = "ipp://HP30E17143BDD4.local:631/ipp/print";
+        model = "officejet-4650.ppd";
+        ppdOptions.PageSize = "A4";
+      }
+    ];
+    ensureDefaultPrinter = "HP_OfficeJet_4650_series";
+  };
+  services.printing.browsed.enable = false;
 
   # This machine has no Ethernet run to it — it joined the network over
   # Wi-Fi during install and has no wired fallback, so a host that boots

@@ -176,7 +176,7 @@ in
   # in place instead of adding a third.
   services.printing.drivers = [
     (pkgs.runCommand "officejet-4650-ppd" { } ''
-      install -Dm644 ${./officejet-4650.ppd} $out/share/cups/model/officejet-4650.ppd
+      install -Dm644 ${../../assets/officejet-4650.ppd} $out/share/cups/model/officejet-4650.ppd
     '')
   ];
   hardware.printers = {
