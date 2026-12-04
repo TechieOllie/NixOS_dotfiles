@@ -72,13 +72,14 @@ Installed 2026-10-19. Left to do, in order:
     hook worked around an early-RTC-wake race (`docs/decisions.md`,
     "theseus didn't hibernate after the lid closed")
 
+  - the LUKS passphrase fallback, typed on AZERTY at Plymouth's prompt
+    (2026-12-04), from a one-shot boot entry that skips the TPM — see
+    `docs/decisions.md`, "The Plymouth boot splash". After the deferred
+    UEFI dbx update, which changes PCR 7, the passphrase will be needed
+    once; then re-enroll with `sudo systemd-cryptenroll --wipe-slot=tpm2
+    --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks`
+
   Still untested:
-  - the LUKS passphrase fallback, at the AZERTY prompt — easiest after the
-    next firmware update, when the TPM refuses anyway. The UEFI dbx update
-    fwupd has offered since 2026-10-21 (deferred) is the obvious one: the
-    TPM slot is bound to PCR 7, which measures dbx. Afterwards, re-enroll
-    with `sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto
-    --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks`
   - `replay-auto` turning the buffer on by itself when a game opens (it
     logs nothing either way: `pgrep gpu-screen-rec` while the game runs,
     without having pressed the toggle), and the pointer staying inside the

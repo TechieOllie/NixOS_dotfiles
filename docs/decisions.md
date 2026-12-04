@@ -5792,7 +5792,20 @@ systemd's status updates (`SetUpdateStatusFunction`).
   and xkbcommon then falls back to US. `plymouth.use-legacy-input` makes it
   read the console instead. Read from Plymouth's source, and tested on
   theseus by running `plymouthd` on a free VT with that parameter: the typed
-  text came back as AZERTY. A passphrase typed at a real boot is untested.
+  text came back as AZERTY. Then verified for real on 2026-12-04: the
+  passphrase, typed on AZERTY at Plymouth's prompt, unlocked the disk.
+- **Forcing that prompt for a test.** `rd.luks.options=tpm2-device=` does
+  nothing here: without a UUID, systemd only applies it to disks absent from
+  crypttab. Two parameters are needed. `rd.luks.name=<luks UUID>=cryptroot`
+  replaces the crypttab entry, dropping `tpm2-device=auto`. Then
+  `systemd.setenv=SYSTEMD_CRYPTSETUP_USE_TOKEN_MODULE=0` stops
+  libcryptsetup's TPM2 token plugin, which is in the initrd and would still
+  unlock it without asking. The test added a copy of the running boot entry
+  with both parameters and armed it with `bootctl set-oneshot`, so a single
+  boot used it and nothing needed typing in the menu. That boot was a resume
+  from hibernation, and the passphrase unlocked it; the operator saw the
+  prompt, and the efivars that would show the entry used aren't readable
+  unprivileged.
 - theseus's panel gets Plymouth's 2x scale, which enlarges images and so
   softens them. `DeviceScale=1` keeps them sharp but leaves the prompt tiny;
   fixing that needs a theme patch, which the operator declined.
@@ -6030,3 +6043,6 @@ state. Where a fuller write-up exists, the entry points at it.
   the `TechieOllie/project-templates#stm32` template: `st-info --probe` sees
   the probe, flashing works, the virtual COM port reads without sudo
   (`dialout`), and F5 debugging through OpenOCD and Cortex-Debug works.
+- 2026-12-04: the LUKS passphrase fallback, typed on AZERTY at the
+  X-Plymouth prompt, unlocked the disk on a resume from hibernation. See
+  "The Plymouth boot splash (2026-12-03)".
