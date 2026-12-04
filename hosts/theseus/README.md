@@ -77,7 +77,9 @@ Installed 2026-10-19. Left to do, in order:
     --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks`
   - the lid-closed suspend-then-hibernate after 2 h on battery: afterwards
     `journalctl -b -1 -u systemd-suspend-then-hibernate` shows whether it
-    did
+    did. It failed on 2026-12-03 to an early RTC wake, now worked around
+    by a `system-sleep` hook (`docs/decisions.md`, "theseus didn't
+    hibernate after the lid closed")
   - `replay-auto` turning the buffer on by itself when a game opens (it
     logs nothing either way: `pgrep gpu-screen-rec` while the game runs,
     without having pressed the toggle), and the pointer staying inside the

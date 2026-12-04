@@ -5802,6 +5802,71 @@ systemd's status updates (`SetUpdateStatusFunction`).
   the logo and list still showed at a good size on both monitors. It looks
   good on inotmac too, by the operator's report.
 
+## theseus didn't hibernate after the lid closed (2026-12-04)
+
+The lid closed at 20:47 on 2026-12-03, on battery. By 12:15 the next day,
+theseus had woken every 2 h without hibernating once. Battery went from 63 %
+to 50 %. Each wake lasted about 30 s: systemd-sleep logged `System returned
+from sleep operation 'suspend-then-hibernate'`, thawed `user.slice`, and
+returned. Wi-Fi then reconnected, and logind saw the lid still shut and
+logged `Suspending, then hibernating...` again, with a fresh 2 h timer.
+The previous afternoon (13:25), the same lid close *had* hibernated after
+2 h, on the same nixpkgs pin.
+
+**Cause: an early RTC wake loses a race in systemd-sleep.** Read from the
+pin's systemd 262 source, `src/sleep/sleep.c`, `custom_timer_suspend()`.
+Without ACPI `_BTP`, suspend-then-hibernate arms a `CLOCK_BOOTTIME_ALARM`
+timerfd, suspends, and on wake polls that timerfd once with a timeout of
+**zero**. If the timer hasn't fired, systemd treats the wake as manual and
+returns without hibernating. The RTC alarm the kernel arms for that timer
+has whole-second resolution, so the machine can wake a fraction of a second
+early. Microsecond journal timestamps, from `Performing sleep operation
+'suspend'` to `returned from`, settle it:
+
+| Suspend | Slept | Result |
+| --- | --- | --- |
+| 2026-12-03 13:25 | 7200.039 s | hibernated |
+| 20:47, then every 2 h until 08:50 (7 wakes) | 7199.70–7199.99 s | manual-wakeup path, suspended again |
+| 10:51 | 5053 s | lid opened by hand |
+
+A known upstream bug, not specific to this config:
+
+- [systemd#38193](https://github.com/systemd/systemd/issues/38193) (open)
+  has the same symptom on Framework, ThinkPad and NixOS machines, systemd
+  255 through 261. The early wake was measured there at 0.3 s to 1.7 s.
+- [systemd PR #44650](https://github.com/systemd/systemd/pull/44650),
+  "sleep: wait for a timer that is about to expire", was open and labelled
+  needs-discussion as of 2026-12-04. Its author found 1 s of grace missed
+  1 wake in 8, and 2 s hibernated 12 of 12. Poettering questioned working
+  around early `CLOCK_BOOTTIME_ALARM` wakes in userspace at all.
+- [systemd#35743](https://github.com/systemd/systemd/issues/35743) was
+  closed after `rtc_cmos.use_acpi_alarm=1` fixed one reporter. Later
+  commenters still hit the bug with it, and theseus already reads `Y` there,
+  so it was ruled out.
+
+**Fix: a `system-sleep` hook that waits 2 s**, in
+`hosts/theseus/default.nix`. systemd-sleep runs `post` hooks synchronously
+inside `execute()`, after resume and before the timerfd poll. So a hook
+that sleeps after the suspend half of suspend-then-hibernate lets the timer
+fire first. It is gated on `$1 = post`, `$2 = suspend-then-hibernate` and
+`SYSTEMD_SLEEP_ACTION = suspend`, so plain suspend on AC and the hibernate
+step itself are untouched. The cost is 2 s more before the session thaws
+when the lid opens on battery.
+
+Rejected:
+
+- Patching systemd the way the PR or the issue's 500 ms poll patch does.
+  That rebuilds systemd from source on every bump.
+- Replacing suspend-then-hibernate with a hand-rolled `rtcwake` flow, as
+  some reporters did. That is more machinery, and it duplicates logind's
+  lid handling.
+
+**Remove the hook once a systemd with #44650, or an equivalent fix,
+reaches the pin.** Eval-only at the time of writing. Verify with a temporary
+`/run/systemd/sleep.conf.d/test.conf` setting `HibernateDelaySec=3min`, on
+battery with the lid shut, then look for `Performing sleep operation
+'hibernate'` in `journalctl -t systemd-sleep`.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

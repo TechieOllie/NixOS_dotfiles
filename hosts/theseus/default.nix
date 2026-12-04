@@ -127,6 +127,28 @@
   };
   systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
+  # Without this, the 2 h hibernate only happens by luck. When the suspend
+  # wakes, systemd-sleep checks its timerfd at once, with no grace period, and
+  # hibernates only if the timer has already fired. But the RTC wake alarm
+  # has whole-second resolution, so this machine wakes up to a second early
+  # and the timer hasn't fired yet. systemd then treats it as a manual wakeup
+  # and returns, logind sees the lid still shut and suspends again, and the
+  # cycle repeats every two hours until the battery is flat (the night of
+  # 2026-12-03: seven wakes at 7199.7-7199.99 s, no hibernate; the one run
+  # that did hibernate had slept 7200.04 s). `post` hooks run synchronously
+  # before that check, so waiting out the RTC's resolution here lets the
+  # timer fire first. The cost is two extra seconds before an opened lid
+  # thaws, and only on battery. Upstream: systemd#38193, and PR #44650
+  # (unmerged as of 2026-12-04), whose author measured 1 s of grace missing
+  # 1 wake in 8 and 2 s hibernating 12 of 12; drop this hook once that lands.
+  environment.etc."systemd/system-sleep/s2h-timer-grace".source =
+    pkgs.writeShellScript "s2h-timer-grace" ''
+      if [ "$1" = post ] && [ "$2" = suspend-then-hibernate ] \
+        && [ "$SYSTEMD_SLEEP_ACTION" = suspend ]; then
+        ${pkgs.coreutils}/bin/sleep 2
+      fi
+    '';
+
   # The French keymap in the initrd too, not only from stage 2 on. That
   # passphrase prompt is typed on this AZERTY keyboard, and without early
   # setup the initrd has no vconsole.conf and reads keys as US: a correct
