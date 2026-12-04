@@ -5861,11 +5861,15 @@ Rejected:
   some reporters did. That is more machinery, and it duplicates logind's
   lid handling.
 
+**Verified live the same day.** With `HibernateDelaySec=3min` set in a
+temporary `/run/systemd/sleep.conf.d/test.conf`, on battery with the lid
+shut, the suspend woke after 179.775 s. That is 0.23 s early, the case that
+used to fail. `Performing sleep operation 'hibernate'` followed 2.03 s
+later, and opening the lid resumed from S4. Re-run the same test after
+changing the hook.
+
 **Remove the hook once a systemd with #44650, or an equivalent fix,
-reaches the pin.** Eval-only at the time of writing. Verify with a temporary
-`/run/systemd/sleep.conf.d/test.conf` setting `HibernateDelaySec=3min`, on
-battery with the lid shut, then look for `Performing sleep operation
-'hibernate'` in `journalctl -t systemd-sleep`.
+reaches the pin.**
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 

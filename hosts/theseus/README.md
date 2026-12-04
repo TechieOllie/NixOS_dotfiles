@@ -67,6 +67,10 @@ Installed 2026-10-19. Left to do, in order:
   - the docked lid hooks (`[events]` in `home/umbriel/cfg/layout.toml`):
     on the dock, opening the lid brings eDP-1 back and shutting it takes
     the panel out again (2026-10-20)
+  - the lid-closed suspend-then-hibernate on battery (2026-12-04, with
+    `HibernateDelaySec` cut to 3 min for the test), once a `system-sleep`
+    hook worked around an early-RTC-wake race (`docs/decisions.md`,
+    "theseus didn't hibernate after the lid closed")
 
   Still untested:
   - the LUKS passphrase fallback, at the AZERTY prompt — easiest after the
@@ -75,11 +79,6 @@ Installed 2026-10-19. Left to do, in order:
     TPM slot is bound to PCR 7, which measures dbx. Afterwards, re-enroll
     with `sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto
     --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks`
-  - the lid-closed suspend-then-hibernate after 2 h on battery: afterwards
-    `journalctl -b -1 -u systemd-suspend-then-hibernate` shows whether it
-    did. It failed on 2026-12-03 to an early RTC wake, now worked around
-    by a `system-sleep` hook (`docs/decisions.md`, "theseus didn't
-    hibernate after the lid closed")
   - `replay-auto` turning the buffer on by itself when a game opens (it
     logs nothing either way: `pgrep gpu-screen-rec` while the game runs,
     without having pressed the toggle), and the pointer staying inside the
