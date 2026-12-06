@@ -5884,6 +5884,56 @@ changing the hook.
 **Remove the hook once a systemd with #44650, or an equivalent fix,
 reaches the pin.**
 
+## theseus's backup failed on a stray `~/.gvfs` mount (2026-12-06)
+
+The 2026-12-06 restic run saved its snapshot but exited 3 (`error: lstat
+/home/ol/.gvfs: permission denied`, then `at least one source file could
+not be read`), so the unit failed and the notification fired. Root can't
+lstat another user's FUSE mount without `allow_other`.
+
+**Cause: Home Manager's boot-time dconf load starts gvfs.**
+`home-manager-ol.service` activates before any user session, so HM's
+`dconfSettings` step runs `dconf load` on a throwaway `dbus-run-session`
+bus. The unit's wrapper is a login shell (`bash -el`), so it inherits
+NixOS's `GIO_EXTRA_MODULES` with gvfs's GIO module in it, and `dconf`
+activates `org.gtk.vfs.Daemon` on that bus. gvfsd starts gvfsd-fuse,
+which, with no `XDG_RUNTIME_DIR`, falls back to `~/.gvfs` and outlives the
+bus, stranded in `home-manager-ol.service`'s cgroup. That happened on
+every boot from 2026-12-01, the first after the 2026-11-30 input bump.
+Nothing before it did. Which part of the bump changed it was not
+investigated.
+
+Reproduced outside boot with `env -i HOME=<scratch> bash -lc
+'dbus-run-session -- dconf load …'`: the activation log shows
+`org.gtk.vfs.Daemon` and a mount appears at `<scratch>/.gvfs`. With
+`GIO_USE_VFS=local` exported, gvfs is never activated.
+
+**Fix, in two parts:**
+
+- `home/dconf.nix` exports `GIO_USE_VFS=local` in an activation entry just
+  before `dconfSettings` and unsets it just after. `dconf load` needs no
+  remote filesystems. In a logged-in switch, HM imports the real session
+  bus, and the variable is harmless there too.
+- `modules/services/backup.nix` excludes `~/.gvfs` as a fallback, so a
+  mount that lands there by any other route can't fail a backup again.
+
+A switch alone already clears a stray mount: restarting
+`home-manager-ol.service` kills its cgroup. Verified on that switch: the
+three entries run in order and `~/.gvfs` is gone. **Not yet verified: a
+reboot** (the path the fix is for, with no session bus), which should
+leave only `/run/user/1000/gvfs` mounted and nothing about gvfs in
+`journalctl -b -u home-manager-ol`.
+
+The same week's other failed runs were unrelated and transient:
+
+- **2026-12-01:** the run was killed by a shutdown partway through. Its
+  `onFailure` notification was refused (`Transaction … is destructive`)
+  because the shutdown was already queued, so this failure was silent.
+- **2026-12-02 and 2026-12-03:** the Persistent timer fired on resume
+  while a sleep operation was still in progress, and `systemd-inhibit`
+  refused with `The operation inhibition has been requested for is already
+  running`. The next run (2026-12-04) succeeded without any change.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
