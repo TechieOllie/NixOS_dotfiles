@@ -6096,3 +6096,12 @@ state. Where a fuller write-up exists, the entry points at it.
 - 2026-12-04: the LUKS passphrase fallback, typed on AZERTY at the
   X-Plymouth prompt, unlocked the disk on a resume from hibernation. See
   "The Plymouth boot splash (2026-12-03)".
+- 2026-12-06: `features.virtualisation` (libvirt + virt-manager). `@vms`
+  created by hand and mounted at `/var/lib/libvirt/images`; the `default`
+  NAT network marked autostart once (`virsh net-autostart default`, libvirt
+  state, not Nix); a live ISO booted in virt-manager with working
+  networking, so trusting `virbr0` is enough for the guest's DHCP and DNS.
+  Before a reboot the session still had its pre-switch groups, so
+  `qemu:///system` went through polkit authentication (wheel) instead of
+  `libvirtd` membership. Membership itself is unconfirmed until the next
+  reboot.
