@@ -10,6 +10,7 @@
     ./noctalia.nix
     ./cursor.nix
     ./gtk.nix
+    ./dconf.nix
     ./qt.nix
     ./zsh.nix
     ./starship.nix
