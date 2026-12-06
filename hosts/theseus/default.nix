@@ -17,6 +17,7 @@
     ../../modules/services/snapper.nix
     ../../modules/services/backup.nix
     ../../modules/services/docker.nix
+    ../../modules/services/libvirt.nix
     ../../modules/services/tailscale.nix
     ../../modules/services/printing.nix
     ../../modules/services/kdeconnect.nix

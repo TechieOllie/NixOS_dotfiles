@@ -43,6 +43,11 @@
           default = false;
           description = "Enable the Docker daemon and Compose, with the primary user in the docker group.";
         };
+        virtualisation = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Enable desktop VMs: libvirt/QEMU/KVM with virt-manager, swtpm and SPICE USB redirection, with the primary user in the libvirtd group.";
+        };
         tailscale = lib.mkOption {
           type = lib.types.bool;
           default = false;

@@ -49,6 +49,7 @@ in
     ../../profiles/gaming.nix
     ../../modules/services/snapper.nix
     ../../modules/services/docker.nix
+    ../../modules/services/libvirt.nix
     ../../modules/services/tailscale.nix
     ../../modules/services/printing.nix
     ../../modules/services/moonshine.nix

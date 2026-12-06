@@ -124,6 +124,17 @@ in
                     "x-gvfs-hide"
                   ];
                 };
+                # libvirt's default storage pool, out of @ for the same
+                # reason as the game libraries: root's hourly snapshots
+                # would otherwise pin every guest disk and ISO.
+                "@vms" = {
+                  mountpoint = "/var/lib/libvirt/images";
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                    "x-gvfs-hide"
+                  ];
+                };
               };
             };
           };

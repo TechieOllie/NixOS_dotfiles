@@ -13,6 +13,8 @@
     desktop = true;
     umbriel = true;
     docker = true;
+    # Distro-hopping and LFS in VMs (modules/services/libvirt.nix).
+    virtualisation = true;
     tailscale = true;
     printing = true;
     # Remote streaming. Only this host: it's the machine with the GPU and

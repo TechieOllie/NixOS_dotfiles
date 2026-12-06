@@ -134,6 +134,12 @@ in
                 mountpoint = "${home}/Games";
                 mountOptions = btrfsOpts ++ [ "x-gvfs-hide" ];
               };
+              # libvirt's default storage pool, kept out of root's hourly
+              # snapshots like the game libraries above.
+              "@vms" = {
+                mountpoint = "/var/lib/libvirt/images";
+                mountOptions = btrfsOpts ++ [ "x-gvfs-hide" ];
+              };
             };
           };
         };
