@@ -45,6 +45,12 @@ lib.mkIf config.features.backup {
       "${home}/.local/share/Trash"
       # Re-downloadable, by the operator's choice.
       "${home}/Downloads"
+      # gvfs's FUSE mount, when one lands here: Home Manager's boot-time
+      # dconf load runs on a throwaway bus with no XDG_RUNTIME_DIR, so
+      # gvfsd-fuse falls back to ~/.gvfs and outlives it. Root can't even
+      # lstat a FUSE mount without allow_other, so restic exits 3 and the
+      # run counts as failed (2026-12-06).
+      "${home}/.gvfs"
     ];
     # Also skips any directory that marks itself as a cache (CACHEDIR.TAG):
     # build trees, browser and toolchain caches outside ~/.cache.
