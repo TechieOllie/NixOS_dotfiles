@@ -13,6 +13,8 @@
 # membership required. It claims no MIME types, so there is no default to set.
 #
 # Self-gates on osConfig.features.desktop, same convention as home/loupe.nix.
+#
+# Verified live on theseus 2026-12-08: Snapshot shows the webcam.
 {
   pkgs,
   lib,
