@@ -69,12 +69,12 @@ lib.mkIf osConfig.features.desktop {
     # qt6ctplatformtheme.cpp — so color_scheme_path was being silently
     # ignored without this flag, defaulting to false.
     qt5ctSettings.Appearance = {
-      icon_theme = "Papirus-Dark";
+      icon_theme = "Colloid-Dark";
       color_scheme_path = "${config.xdg.configHome}/qt5ct/colors/noctalia.conf";
       custom_palette = true;
     };
     qt6ctSettings.Appearance = {
-      icon_theme = "Papirus-Dark";
+      icon_theme = "Colloid-Dark";
       color_scheme_path = "${config.xdg.configHome}/qt6ct/colors/noctalia.conf";
       custom_palette = true;
     };

@@ -327,23 +327,6 @@ in
           ];
         };
 
-        # Fires after every full re-theme pass completes (confirmed via
-        # reading application_services.cpp/template_apply_service.cpp
-        # directly: TemplateApplyService's setAfterApplyCallback, invoked
-        # once builtin+community+user templates have all finished for that
-        # palette resolution — template-independent, unlike the per-user-
-        # template post_hook in theme.templates.user). Needed because GTK
-        # apps only re-scan icon-theme *content* changes (e.g. Papirus'
-        # folder-color symlinks, recolored by the "papirus-icons" community
-        # template) on their own theme-name change signal, not on the
-        # underlying files changing in place — an already-running Nautilus
-        # keeps showing the old wallpaper's folder colors until restarted.
-        # `-q` is Nautilus' own documented quit flag (cleanly stops its
-        # backgrounded D-Bus service); harmless no-op if it isn't running.
-        # Nautilus only — the Umbriel hosts run Luciole (home/luciole.nix),
-        # which has no Nautilus to quit.
-        hooks.colors_changed = lib.optional (!osConfig.features.umbriel) "nautilus -q";
-
         # Bar defaults to background_opacity = 1.0 (fully opaque) — found
         # via live testing that this silently defeats niri's blur window/
         # layer-rules (rules.kdl): a fully-opaque surface has nothing
@@ -777,15 +760,6 @@ in
             # directory (~/.config/yazi/flavors/noctalia.yazi/) — no
             # conflict, since home/yazi.nix doesn't manage any yazi config
             # with Nix at all.
-            # "papirus-icons" (Theming phase): recolors Papirus' folder
-            # icons to the nearest papirus-folders preset for the current
-            # wallpaper accent (HSV-nearest match against
-            # colors.source_color, confirmed by reading the template's own
-            # apply.sh). Its fallback `cp -r /usr/share/icons/Papirus` path
-            # doesn't exist on NixOS — home/gtk.nix seeds a writable
-            # $HOME/.local/share/icons/Papirus copy itself so that check
-            # always finds the directory already present and this fallback
-            # never triggers.
             # "discord" (Phase 6): writes vesktop's noctalia/noctalia-material
             # theme CSS into ~/.config/vesktop/themes/ — a separate directory
             # home/vesktop.nix never touches (see that file's own comment),
@@ -824,7 +798,6 @@ in
               "bat"
               "fzf"
               "yazi"
-              "papirus-icons"
               "discord"
               "vscode"
               "zen-browser"
@@ -964,8 +937,7 @@ in
     # A plain copy rather than an xdg.configFile: Noctalia's template engine
     # must be able to *write* this path, and a read-only Nix store symlink is
     # precisely what broke noctalia.kdl before (see home/niri.nix's own note
-    # on that). Same shape as home/gtk.nix's seedPapirusIcons — seed a real,
-    # writable file that a runtime tool then owns.
+    # on that). Seed a real, writable file that a runtime tool then owns.
     #
     # Re-seeded unconditionally on every activation, not `cp -n`: the content
     # is generated from the `style` block above and contains no palette data,

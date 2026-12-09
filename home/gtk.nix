@@ -1,4 +1,4 @@
-# Icon theme (Papirus-Dark) and GTK3 shape theme (adw-gtk3) — self-gates on
+# Icon theme (Colloid-Dark) and GTK3 shape theme (adw-gtk3) — self-gates on
 # osConfig.features.desktop, same convention as home/niri.nix/home/cursor.nix.
 #
 # GTK4 has no theme set here on purpose: GTK4 apps already render rounded,
@@ -36,9 +36,19 @@ lib.mkIf osConfig.features.desktop {
       size = 11;
     };
 
+    # Colloid, not Papirus (2026-12-09): its folder SVGs draw their body with
+    # KDE's `ColorScheme-Highlight` class and its index.theme says
+    # FollowsColorScheme=true, so Luciole repaints every folder with the
+    # exact primary color from Noctalia's luciole/colors.toml, live on each
+    # wallpaper change. Papirus' folders are fixed hex fills: Noctalia's
+    # "papirus-icons" template could only swap them to the nearest of
+    # papirus-folders' presets ("carmine" against a salmon accent), and it
+    # needed a writable seeded copy of the theme in ~/.local/share/icons to
+    # do even that — both gone with it. Other GTK/Qt apps show Colloid's own
+    # default folder color; only Luciole recolors.
     iconTheme = {
-      package = pkgs.papirus-icon-theme;
-      name = "Papirus-Dark"; # confirmed real folder name via a live build
+      package = pkgs.colloid-icon-theme;
+      name = "Colloid-Dark"; # confirmed in the package's share/icons
     };
 
     gtk3.theme = {
@@ -46,93 +56,4 @@ lib.mkIf osConfig.features.desktop {
       name = "adw-gtk3-dark"; # confirmed real folder name via a live build
     };
   };
-
-  # Noctalia's official "papirus-icons" community template (see
-  # home/noctalia.nix's community_ids) recolors Papirus' folder icons live,
-  # tracking the wallpaper's accent color. Its apply.sh runs papirus-folders
-  # once per variant — Papirus, Papirus-Dark and Papirus-Light — against a
-  # writable copy in $HOME/.local/share/icons, copying a variant there first
-  # only if that directory doesn't exist yet. papirus-folders picks the first
-  # directory holding the variant's index.theme, so a copy here wins over the
-  # read-only one in the Nix store.
-  #
-  # All three are seeded here rather than left to that copy step, for two
-  # reasons. The template copies once and never again, so its copy would go
-  # stale across papirus-icon-theme bumps; this one is redone on every
-  # activation. And a variant whose home directory exists but is not a full
-  # theme makes papirus-folders fall through to the store copy, which it
-  # can only change as root — so it execs `sudo`, which on theseus waits on
-  # the fingerprint reader until it times out, on every theme pass. That is
-  # what the previous shape did to Papirus-Dark: it symlinked only its
-  # `places` directories at the recolored Papirus ones (from when the
-  # template recolored the base theme alone), leaving a directory with no
-  # index.theme. Found 2026-10-22 from `pam_unix(sudo:auth)` failures in
-  # `journalctl --user -u noctalia`.
-  #
-  # Each variant is small apart from Papirus itself (~6-8 MB against
-  # ~108 MB): most of their size directories are relative symlinks into
-  # ../Papirus, which resolve to the writable copy beside them. Copies,
-  # not symlinks into the store, since papirus-folders relinks folder icons
-  # in place. Re-seeding resets every folder to Papirus' default blue, so it
-  # is immediately followed by re-running the template's own apply.sh (see
-  # the note at the end of this script), which repaints them from the color
-  # Noctalia last computed.
-  home.activation.seedPapirusIcons = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run mkdir -p "$HOME/.local/share/icons"
-    for papirusVariant in Papirus Papirus-Dark Papirus-Light; do
-      run rm -rf "$HOME/.local/share/icons/$papirusVariant"
-      run cp -r "${pkgs.papirus-icon-theme}/share/icons/$papirusVariant" "$HOME/.local/share/icons/$papirusVariant"
-      run chmod -R u+w "$HOME/.local/share/icons/$papirusVariant"
-    done
-
-    # Re-apply the wallpaper-derived folder color that the re-seed above just
-    # wiped. Noctalia only runs a template when the theme actually changes,
-    # so on its own the seed leaves folders default-blue from one
-    # `nixos-rebuild switch` until the next wallpaper change — which is what
-    # the operator saw as "Nautilus folders aren't themed" (found live on the
-    # desktop 2026-08-22: every places icon resolved to folder-blue.svg while
-    # the template's own cached state said bluegrey).
-    #
-    # The template's apply.sh is reused rather than calling papirus-folders
-    # directly, so the accent-to-Papirus-color mapping stays defined in
-    # exactly one place — Noctalia's. It reads `colors-final` (written by
-    # Noctalia on each theme pass) and is a no-op exiting 0 when that file
-    # doesn't exist yet, so this is safe on a host where Noctalia has never
-    # run. Best-effort by design: a failure here must not fail activation, so
-    # it is `|| true`. Run through an explicit PATH because activation's own
-    # is minimal — apply.sh needs awk, and papirus-folders needs find/sed and
-    # `getent passwd` (to locate the home directory; without it the whole run
-    # dies with `Error: Failed to apply papirus-folders`, found by simulating
-    # this script live rather than by eval). gtk3 is for gtk-update-icon-cache,
-    # whose absence is only a warning but a noisy one.
-    papirusApply="$HOME/.local/state/noctalia/community-templates/papirus-icons/apply.sh"
-    if [ -x "$papirusApply" ]; then
-      run env PATH="${
-        lib.makeBinPath [
-          pkgs.bash
-          pkgs.coreutils
-          pkgs.findutils
-          pkgs.gawk
-          pkgs.getent
-          pkgs.gnused
-          pkgs.gtk3
-        ]
-      }" ${lib.getExe pkgs.bash} "$papirusApply" || true
-    fi
-  '';
-
-  # The same apply.sh also runs from Noctalia itself on every theme pass, and
-  # there it gets Noctalia's PATH (the per-user profile), not the explicit one
-  # above. Without gtk-update-icon-cache on it, papirus-folders deletes the
-  # recoloured theme's icon cache and can't rebuild it (`command not found` in
-  # `journalctl --user -u noctalia`), so GTK apps scan the theme directories
-  # instead of reading the cache. Only that one binary is linked, not all of
-  # gtk3's bin/ (gtk3-demo, gtk-builder-tool, ...); nixpkgs has no standalone
-  # package for it.
-  home.packages = [
-    (pkgs.runCommand "gtk-update-icon-cache" { } ''
-      mkdir -p $out/bin
-      ln -s ${pkgs.gtk3}/bin/gtk-update-icon-cache $out/bin/
-    '')
-  ];
 }

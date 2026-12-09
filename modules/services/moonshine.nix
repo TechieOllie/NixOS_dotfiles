@@ -31,8 +31,10 @@ let
   # path outright sidesteps both, and pins which icon each entry gets rather
   # than leaving it to whatever the resolver scores highest.
   #
-  # Papirus-Dark, the same theme home/gtk.nix sets for the session, so a
-  # streamed machine looks like itself. It ships SVG only and Moonshine
+  # Papirus-Dark, the session's icon theme until 2026-12-09 (home/gtk.nix is
+  # Colloid now). Kept for box art because Papirus has an icon for every
+  # entry here and the art is a picked look, not a mirror of the session.
+  # It ships SVG only and Moonshine
   # decodes raster formats only (png/jpg/webp/bmp/ico — no SVG), so each icon
   # is rasterized here at build time. 600px square is Moonshine's own box art
   # *width*: it letterboxes anything that isn't 600x801 onto a transparent

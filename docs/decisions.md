@@ -6033,6 +6033,50 @@ under appimage-run needs `webkitgtk_4_1`, `libsoup_3` etc. in `extraPkgs`
 plus glib-networking on `GIO_EXTRA_MODULES`, or its login page shows "TLS
 support is not available".
 
+## Colloid replaces Papirus; Public and Templates dropped (2026-12-09)
+
+Asked for right after Luciole went live: its folders should be themed
+better, and the sidebar tidier.
+
+**Why Papirus couldn't do it.** Luciole has no folder icons of its own; the
+file view uses the desktop icon theme. It *can* paint folders with the
+exact palette primary from `luciole/colors.toml`, but only for a theme
+whose `index.theme` says `FollowsColorScheme=true` *and* whose SVGs draw the
+recolourable parts with KDE colour-scheme classes. Papirus-Dark declares
+the flag, but its folder SVGs are fixed hex fills (`folder-carmine.svg`:
+`#a30002`, `#7a0002`), so nothing gets repainted. Noctalia's `papirus-icons`
+template could only relink them to the nearest papirus-folders preset —
+"carmine", a dark red, against a salmon accent.
+
+**Colloid does both**: `places/scalable/folder*.svg` use
+`ColorScheme-Highlight` for the body, and Colloid-Dark declares the flag.
+Tela and Breeze (also named by Luciole's docs) weren't examined.
+
+What went with Papirus: the `papirus-icons` community template, `home/gtk.nix`'s
+`seedPapirusIcons` activation (the writable ~110 MB copy in
+`~/.local/share/icons`, plus its `getent` PATH trap) and the
+`gtk-update-icon-cache` shim, and the VM's `nautilus -q` colors_changed
+hook, which existed only so Nautilus would notice relinked folder icons.
+`modules/services/moonshine.nix` still renders its box art from Papirus —
+a fixed, picked look that doesn't need to follow the session.
+
+Trade-off accepted: only Luciole recolours. Other GTK/Qt apps (and the VM's
+Nautilus) show Colloid's default folder colour, and Colloid covers fewer
+app icons than Papirus, so some apps fall back to their own icon.
+
+Left on provisioned hosts, by hand: the old `~/.local/share/icons/Papirus*`
+copies and the empty `~/Public` and `~/Templates`. Home Manager doesn't
+remove what it stopped declaring.
+
+**Sidebar.** Luciole lists every XDG user folder itself, so the extra ones
+were clutter. Public (GNOME's sharing folder, unused) and Templates (only
+feeds "New Document") are no longer declared. Desktop stays deliberately:
+unset, it falls back to `~`, so Steam's and Wine installers' desktop
+shortcuts would land in the home folder. Projects shows a plain folder in
+Luciole's sidebar because Luciole has no Projects icon; a custom pin icon is
+Luciole-only state (`~/.local/state/luciole/state.toml`, written by its
+**Change Icon…**), so it's set in the UI rather than declared.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

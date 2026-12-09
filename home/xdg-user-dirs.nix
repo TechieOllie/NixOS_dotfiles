@@ -31,6 +31,17 @@ lib.mkIf osConfig.features.desktop {
     enable = true;
     createDirectories = true;
     projects = "${config.home.homeDirectory}/Projects";
+
+    # Dropped 2026-12-09 at the operator's request: Luciole lists every XDG
+    # user folder in its sidebar, and these two had no use here. Public is
+    # only GNOME's file-sharing drop folder (no such service runs); Templates
+    # only feeds a file manager's "New Document" menu, which keeps its empty
+    # file without it. Desktop stays on purpose: with it unset, the
+    # shortcuts Steam, Wine/Proton installers and the like drop on "the
+    # desktop" would land in ~ itself. Unsetting only stops declaring and
+    # creating them — an existing empty folder is left for removal by hand.
+    publicShare = null;
+    templates = null;
   };
 
   # GTK's shared sidebar bookmarks, read by Nautilus (the VM), Luciole (the
