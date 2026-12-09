@@ -340,7 +340,9 @@ in
         # keeps showing the old wallpaper's folder colors until restarted.
         # `-q` is Nautilus' own documented quit flag (cleanly stops its
         # backgrounded D-Bus service); harmless no-op if it isn't running.
-        hooks.colors_changed = [ "nautilus -q" ];
+        # Nautilus only — the Umbriel hosts run Luciole (home/luciole.nix),
+        # which has no Nautilus to quit.
+        hooks.colors_changed = lib.optional (!osConfig.features.umbriel) "nautilus -q";
 
         # Bar defaults to background_opacity = 1.0 (fully opaque) — found
         # via live testing that this silently defeats niri's blur window/
@@ -734,6 +736,11 @@ in
               # unless the include line is already in its final form — which
               # home/umbriel/config.toml guarantees; see the comment there.
               ++ lib.optional osConfig.features.umbriel "umbriel"
+              # "luciole": a separate luciole/colors.toml, which Luciole reads
+              # live (color_scheme "auto"); home/luciole.nix manages only
+              # config.toml beside it, so no conflict. On the Umbriel hosts
+              # because that's where Luciole is.
+              ++ lib.optional osConfig.features.umbriel "luciole"
             );
 
             # Deliberately NOT "neovim" here — its official community

@@ -66,7 +66,7 @@ in
     ../../modules/desktop/greetd.nix
     ../../modules/desktop/noctalia.nix
     ../../modules/desktop/theming.nix
-    ../../modules/desktop/nautilus.nix
+    ../../modules/desktop/luciole.nix
   ];
 
   # Pin the login greeter to the primary monitor. amdgpu exposes a
@@ -150,8 +150,8 @@ in
   #
   # disko formats the ext4 filesystem but its root directory ends up owned by
   # root, so the `d` rule is what actually makes it writable as the user. The
-  # `L+` symlink puts it one click away in Nautilus and in every file dialog
-  # without mounting anything inside /home — a mountpoint under /home would
+  # `L+` symlink puts it one click away in the file manager and in every
+  # file dialog without mounting anything inside /home — a mountpoint under /home would
   # sit in the middle of snapper's @home scope (features.snapshots), and
   # would silently look like an empty folder rather than a missing disk if
   # the drive ever dropped out. It deliberately isn't in home/: that entry

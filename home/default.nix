@@ -31,6 +31,7 @@
     ./zen-browser.nix
     ./vesktop.nix
     ./nautilus.nix
+    ./luciole.nix
     ./wl-mirror.nix
     ./loupe.nix
     ./papers.nix

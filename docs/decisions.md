@@ -5934,6 +5934,63 @@ The same week's other failed runs were unrelated and transient:
   refused with `The operation inhibition has been requested for is already
   running`. The next run (2026-12-04) succeeded without any change.
 
+## Luciole replaces Nautilus on the Umbriel hosts (2026-12-09)
+
+Asked for by the operator alongside the Umbriel 1.0 / Noctalia 5.7 bump:
+Noctalia's own file manager, Luciole (1.1.0 at the first lock), on theseus
+and the desktop. The VM keeps niri and Nautilus — its system closure is
+byte-identical before and after, which is how that was checked.
+
+**Shape.** `modules/desktop/luciole.nix` and `home/luciole.nix`, both on
+`features.umbriel`, because the swapped hosts are exactly the Umbriel ones
+and Umbriel's portal already expects Luciole (below). A separate
+`features.luciole` would say nothing that flag doesn't. The two hosts import
+`luciole.nix` in place of `nautilus.nix`; `home/nautilus.nix` now gates on
+`desktop && !umbriel`. The input follows `noctalia`'s rules (`cachix`
+branch, no `.follows`; it is served from noctalia.cachix.org, already
+trusted on every desktop host and in CI).
+
+**File picker for free.** xdg-desktop-portal-umbriel 1.0's
+`umbriel-portals.conf` already says
+`org.freedesktop.impl.portal.FileChooser=luciole;gtk`. Luciole's package
+ships `luciole.portal`, so putting it in `xdg.portal.extraPortals` is all it
+takes for every app's Open/Save dialog to become Luciole's; without it the
+`gtk` fallback applies. Upstream's NixOS module doesn't do this (it only
+installs the package). Takes a fresh login, or `systemctl --user restart
+xdg-desktop-portal`.
+
+**What moved and what didn't:**
+
+- Preferences ported from Nautilus' dconf where Luciole has one: grid view,
+  hidden files, Delete Permanently, type + modified captions.
+  `terminal_command = "ghostty"`, since nothing sets `$TERMINAL`. Luciole's
+  `config validate` (run by upstream's HM module at build time) rejects an
+  unknown key — checked with a misspelt one. Leave `programs.luciole.package`
+  at its default: null skips that validation.
+- `gtk-3.0/bookmarks` moved from `home/nautilus.nix` to
+  `home/xdg-user-dirs.nix`: Luciole, Nautilus and GTK's dialogs all read it.
+  Luciole won't edit a symlinked one, so pinning a folder from its sidebar
+  fails — declare it instead.
+- Mime defaults: `inode/directory` plus the 15 archive types Luciole's own
+  desktop entry declares, which it browses as folders. Nautilus' list had a
+  few more (`application/x-7z-compressed-tar`, `x-lzip`, `x-tarz`, ...);
+  those now have no default on the Umbriel hosts.
+- Theming: Noctalia's builtin `luciole` template writes
+  `~/.config/luciole/colors.toml`, which Luciole follows live, so the
+  `nautilus -q` colors_changed hook is dropped there.
+- `services.tumbler` is off on those hosts now: Luciole makes its own
+  thumbnails with wrapped ffmpeg/poppler. gvfs and gphoto2 stay (Trash,
+  MTP/PTP, network locations; the desktop's Nikon), restated in
+  `luciole.nix` since `nautilus.nix` no longer reaches those hosts.
+- `Mod+E` spawns `luciole` (`home/umbriel/cfg/keybinds.toml`, live-
+  symlinked: reaches a host once pulled).
+
+**Not yet verified live:** all of it — opening folders and archives,
+Trash, the phone over MTP, the Nikon over PTP, theming following a
+wallpaper change, the file picker from Zen/VS Code, and `Mod+E`. Also
+check `~/.config/luciole/settings.toml`: Luciole's Settings dialog writes
+there and it overrides `config.toml` key by key.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

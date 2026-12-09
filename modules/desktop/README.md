@@ -15,7 +15,9 @@ greeter, shell, theming packages and file manager are the same whichever
 compositor draws them. `niri.nix` gates on `config.features.niri` and only
 carries what is niri's own (its package, session entry and
 xwayland-satellite). `umbriel.nix` is the second compositor, the same shape on
-`config.features.umbriel`. `modules/options.nix` asserts that a `desktop` host picks exactly one.
+`config.features.umbriel`. `luciole.nix` (Noctalia's file manager) also gates on
+`config.features.umbriel`: the Umbriel hosts import it in place of
+`nautilus.nix`, which the niri VM keeps. `modules/options.nix` asserts that a `desktop` host picks exactly one.
 `gnome.nix` is the separate GDM + GNOME Shell stack, on `config.features.gnome`.
 `theming.nix` (Theming phase) only installs cursor/icon-theme packages
 system-wide, for noctalia-greeter's benefit — everything else (icon theme

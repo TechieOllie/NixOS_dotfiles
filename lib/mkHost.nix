@@ -16,6 +16,7 @@
   claude-code,
   nix-index-database,
   umbriel,
+  luciole,
   nixos-hardware,
   x-plymouth,
 }:
@@ -33,8 +34,8 @@ nixpkgs.lib.nixosSystem {
   # modules/programs/steam.nix imports them, so a host that isn't a gaming
   # host never pulls either into its closure. moonshine likewise, imported
   # by modules/services/moonshine.nix, nix-citizen by
-  # modules/programs/star-citizen.nix, and umbriel by
-  # modules/desktop/umbriel.nix. nixos-hardware is the one a *host* imports
+  # modules/programs/star-citizen.nix, umbriel by
+  # modules/desktop/umbriel.nix, and luciole by modules/desktop/luciole.nix. nixos-hardware is the one a *host* imports
   # (hosts/theseus/default.nix): its modules describe one machine model.
   specialArgs = {
     inherit
@@ -46,6 +47,7 @@ nixpkgs.lib.nixosSystem {
       moonshine
       nix-citizen
       umbriel
+      luciole
       nixos-hardware
       x-plymouth
       ;
@@ -85,6 +87,8 @@ nixpkgs.lib.nixosSystem {
       # imports zen-browser.homeModules.beta itself.
       # claude-code likewise: home/claude-code.nix calls its package.nix,
       # and nix-index-database: home/nix-index.nix imports its module.
+      # luciole goes to both sides: home/luciole.nix imports its Home
+      # Manager module, modules/desktop/luciole.nix its NixOS one.
       home-manager.extraSpecialArgs = {
         inherit
           vars
@@ -92,6 +96,7 @@ nixpkgs.lib.nixosSystem {
           zen-browser
           claude-code
           nix-index-database
+          luciole
           ;
       };
       home-manager.users.${vars.user.name} = import ../home;

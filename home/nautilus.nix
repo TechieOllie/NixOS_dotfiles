@@ -11,9 +11,11 @@
 # internal one-time migration marker Nautilus itself writes, not a real
 # preference.
 #
-# Self-gates on osConfig.features.desktop, same convention as home/gtk.nix.
+# Self-gates on osConfig.features.desktop, same convention as home/gtk.nix —
+# minus the Umbriel hosts, which run Luciole instead (home/luciole.nix;
+# since 2026-12-09), so today this is the niri VM's alone. The sidebar
+# bookmarks both file managers read are in home/xdg-user-dirs.nix.
 {
-  config,
   lib,
   osConfig,
   ...
@@ -62,7 +64,7 @@ let
     "application/x-zstd-compressed-tar"
   ];
 in
-lib.mkIf osConfig.features.desktop {
+lib.mkIf (osConfig.features.desktop && !osConfig.features.umbriel) {
   # Needs home/xdg-mime-apps.nix enabled to reach disk at all.
   #
   # inode/directory too: with no default, `xdg-open <folder>` fell back to
@@ -73,26 +75,6 @@ lib.mkIf osConfig.features.desktop {
   xdg.mimeApps.defaultApplications = lib.genAttrs (archiveTypes ++ [ "inode/directory" ]) (
     _: "org.gnome.Nautilus.desktop"
   );
-
-  # Sidebar pinned locations. Confirmed live (on the operator's real,
-  # currently-used Nautilus 50.2.2) that this legacy gtk-3.0 path is still
-  # exactly what present-day GTK4 Nautilus reads for this — one
-  # "file://<path> <Label>" per line. Deliberately close to the standard
-  # XDG set (matching home/xdg-user-dirs.nix, "the usual folders" per the
-  # operator's own request) plus ~/Projects, not the operator's own real
-  # bookmarks file's extra personal entries (custom Documents subfolders)
-  # — those are workflow-specific to that machine, not a repo-wide default.
-  # Home is deliberately absent: Nautilus already shows it unconditionally
-  # in the sidebar's top section, so a bookmark for it only duplicates the
-  # entry (there is no way to reorder around that built-in one).
-  xdg.configFile."gtk-3.0/bookmarks".text = ''
-    file://${config.home.homeDirectory}/Documents Documents
-    file://${config.home.homeDirectory}/Downloads Downloads
-    file://${config.home.homeDirectory}/Music Music
-    file://${config.home.homeDirectory}/Pictures Pictures
-    file://${config.home.homeDirectory}/Projects Projects
-    file://${config.home.homeDirectory}/Videos Videos
-  '';
 
   dconf.settings = {
     "org/gnome/nautilus/icon-view" = {

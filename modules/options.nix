@@ -16,7 +16,7 @@
         desktop = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Enable the Noctalia desktop: greetd + noctalia-greeter, Noctalia Shell, theming, Nautilus and the graphical apps in home/. Compositor-agnostic; pair it with exactly one of features.niri / features.umbriel.";
+          description = "Enable the Noctalia desktop: greetd + noctalia-greeter, Noctalia Shell, theming, a file manager (Nautilus; Luciole with features.umbriel) and the graphical apps in home/. Compositor-agnostic; pair it with exactly one of features.niri / features.umbriel.";
         };
         niri = lib.mkOption {
           type = lib.types.bool;

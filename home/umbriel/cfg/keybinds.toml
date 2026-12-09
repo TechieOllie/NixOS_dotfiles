@@ -28,7 +28,7 @@
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Z" = { action = "spawn zen-beta || zen-twilight || zen", repeat = false }
 "Mod+B" = { action = "spawn obsidian", repeat = false }
-"Mod+E" = { action = "spawn nautilus", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
 # Screenshots: Noctalia's own tool ([shell.screenshot] in home/noctalia.nix),
 # which opens its annotation editor after the region is picked (Enter/Done
 # saves and copies, Escape discards).

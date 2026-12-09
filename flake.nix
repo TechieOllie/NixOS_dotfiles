@@ -131,6 +131,13 @@
     # commit the cache already holds. Imported by modules/desktop/umbriel.nix.
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
+    # Luciole, Noctalia's own file manager — the Umbriel hosts' replacement
+    # for Nautilus. Same rules as noctalia and umbriel above, for the same
+    # reason: no `.follows` (it would miss noctalia.cachix.org, which
+    # serves it) and the `cachix` branch, which only points at cached
+    # commits. Imported by modules/desktop/luciole.nix and home/luciole.nix.
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+
     # Per-model hardware quirks, for theseus (Framework 13 Pro, Intel Core
     # Ultra Series 3): fprintd, fwupd, the Framework EC kernel module and
     # framework-tool, iio sensors, and the laptop power defaults. Its own
@@ -168,6 +175,7 @@
       claude-code,
       nix-index-database,
       umbriel,
+      luciole,
       nixos-hardware,
       x-plymouth,
       ...
@@ -193,6 +201,7 @@
           claude-code
           nix-index-database
           umbriel
+          luciole
           nixos-hardware
           x-plymouth
           ;

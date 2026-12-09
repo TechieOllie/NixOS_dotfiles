@@ -14,10 +14,10 @@
 # `projects` is home-manager's own non-standard addition (not a real
 # freedesktop XDG user directory), so GTK gives it no special icon — but it
 # is enabled anyway, purely so `createDirectories` guarantees ~/Projects
-# exists on a fresh host. home/nautilus.nix pins it in the sidebar, and a
+# exists on a fresh host. The bookmarks below pin it in the sidebar, and a
 # bookmark pointing at a missing directory is a dead entry.
 #
-# Self-gates on osConfig.features.desktop, same convention as home/nautilus.nix
+# Self-gates on osConfig.features.desktop, same convention as home/gtk.nix
 # — XDG user dirs only matter for GUI apps (file managers, browsers' save
 # dialogs, ...), all niri-gated in this repo today.
 {
@@ -32,4 +32,27 @@ lib.mkIf osConfig.features.desktop {
     createDirectories = true;
     projects = "${config.home.homeDirectory}/Projects";
   };
+
+  # GTK's shared sidebar bookmarks, read by Nautilus (the VM), Luciole (the
+  # Umbriel hosts, which shows this file but won't edit a symlinked one) and
+  # every GTK file dialog. Moved here from home/nautilus.nix when Luciole
+  # replaced it, since neither file manager owns it. Confirmed live (on the
+  # operator's real, currently-used Nautilus 50.2.2) that this legacy gtk-3.0
+  # path is still exactly what present-day GTK4 Nautilus reads for this — one
+  # "file://<path> <Label>" per line. Deliberately close to the standard
+  # XDG set (matching the user dirs above, "the usual folders" per the
+  # operator's own request) plus ~/Projects, not the operator's own real
+  # bookmarks file's extra personal entries (custom Documents subfolders)
+  # — those are workflow-specific to that machine, not a repo-wide default.
+  # Home is deliberately absent: Nautilus already shows it unconditionally
+  # in the sidebar's top section, so a bookmark for it only duplicates the
+  # entry (there is no way to reorder around that built-in one).
+  xdg.configFile."gtk-3.0/bookmarks".text = ''
+    file://${config.home.homeDirectory}/Documents Documents
+    file://${config.home.homeDirectory}/Downloads Downloads
+    file://${config.home.homeDirectory}/Music Music
+    file://${config.home.homeDirectory}/Pictures Pictures
+    file://${config.home.homeDirectory}/Projects Projects
+    file://${config.home.homeDirectory}/Videos Videos
+  '';
 }
