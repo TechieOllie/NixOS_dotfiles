@@ -5991,6 +5991,34 @@ wallpaper change, the file picker from Zen/VS Code, and `Mod+E`. Also
 check `~/.config/luciole/settings.toml`: Luciole's Settings dialog writes
 there and it overrides `config.toml` key by key.
 
+## Orca Cloud login failing on OrcaSlicer 2.4.2 (2026-12-09)
+
+Orca Cloud sign-in looked successful but was dropped seconds later ("Login
+information expired. Please login again."), whether signed in through
+GitHub or with a password, without 2FA, and with the clock in sync. The log
+showed every token refresh succeeding (`[auth] event=refresh_ok`) and every
+API call right after it failing with `401 {"error":"missing_authorization"}`.
+
+Probing api.orcaslicer.com directly showed that error means *no*
+`Authorization` header at all (a bad token gets `invalid_token`), so the
+2.4.2 client was sending requests without its token. Not investigated
+further, because the version settled it:
+
+| Build | Result |
+| --- | --- |
+| nixpkgs 2.4.2 (the 2026-11-29 pin) | fails |
+| upstream 2.5.3 AppImage (via appimage-run) | works |
+| nixpkgs 2.5.3 (nixos-unstable) | works |
+
+So it is a 2.4.2 bug, not this repo's packaging or the account. Fixed by
+the nixpkgs bump to 2026-12-06, which brought orca-slicer 2.5.3. Two traps
+found on the way: OrcaSlicer's log line `[auth] event=login ...
+source=webview` exists in 2.4.2 as well, so read the version from the log's
+`Current OrcaSlicer Version` header instead; and the upstream AppImage
+under appimage-run needs `webkitgtk_4_1`, `libsoup_3` etc. in `extraPkgs`
+plus glib-networking on `GIO_EXTRA_MODULES`, or its login page shows "TLS
+support is not available".
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
