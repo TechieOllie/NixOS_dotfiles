@@ -58,6 +58,27 @@ After install:
       real graphical session (not an SSH shell — see `docs/decisions.md` for
       why `ssh-add -l` is the wrong way to check it worked).
 
+Pending since 2026-12-09 (theseus got these the same day, see
+`docs/decisions.md`, "Luciole replaces Nautilus on the Umbriel hosts" and
+"Colloid replaces Papirus"):
+
+- [ ] Update: `git pull` in `~/.dotfiles`, then `just switch`. This brings
+      Luciole in place of Nautilus, Colloid icons in place of Papirus,
+      orca-slicer 2.5.3 and Umbriel 1.0.
+- [ ] Check live: `Mod+E` opens Luciole, folders open in it by default, the
+      file picker is Luciole's, Trash works, folder colours follow the
+      wallpaper, and Orca Cloud signs in.
+- [ ] Remove what Home Manager leaves behind: `~/.local/share/icons/Papirus`,
+      `Papirus-Dark` and `Papirus-Light`, and the empty `~/Public` and
+      `~/Templates`.
+- [ ] Set up Luciole's sidebar like theseus's (Nautilus-style): Home,
+      Recent, Trash, a separator, then Documents, Downloads, Music,
+      Pictures, Projects (icon `folder-code`), Videos; Desktop hidden. It
+      lives in `~/.local/state/luciole/state.toml`, Luciole's private state,
+      deliberately not declared in Nix. Arrange it in the UI, or copy the
+      file from theseus with Luciole closed (the `file:///home/ol/...` paths
+      are the same on both).
+
 Backups to the NAS (to do; theseus has had them since 2026-11-21, see
 `docs/decisions.md`, "Backups to the NAS"):
 
