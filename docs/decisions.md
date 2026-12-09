@@ -5985,11 +5985,25 @@ xdg-desktop-portal`.
 - `Mod+E` spawns `luciole` (`home/umbriel/cfg/keybinds.toml`, live-
   symlinked: reaches a host once pulled).
 
-**Not yet verified live:** all of it — opening folders and archives,
-Trash, the phone over MTP, the Nikon over PTP, theming following a
-wallpaper change, the file picker from Zen/VS Code, and `Mod+E`. Also
-check `~/.config/luciole/settings.toml`: Luciole's Settings dialog writes
-there and it overrides `config.toml` key by key.
+**Verified live on theseus (2026-12-09)**, after the switch: Luciole opens
+on `Mod+E`, folders and zip archives default to it (`xdg-mime query
+default`), Nautilus and tumbler are gone, the file picker from other apps
+is Luciole's (the portal had registered `luciole.portal`), Trash works, and
+its colors follow a wallpaper change (Noctalia wrote `colors.toml`). Its
+`settings.toml` sidecar appeared with only `show_sidebar = true`, the
+default, so it shadows nothing yet.
+
+The phone-connect widget's "browse files" failed once, but not because of
+Luciole: kdeconnectd logged `Failed to mount filesystem: device not
+responding` (and `Invalid sftp packet received` at login), so there was no
+mount to open. The firewall range and `sshfs` on kdeconnectd's PATH were
+fine, kdeconnect/sshfs were unchanged across the last three generations,
+and a direct `sftp.mountAndWait` over D-Bus failed the same way. Force-
+stopping KDE Connect on the phone fixed it — a stuck app on the phone's
+side. Next time, try that first.
+
+**Not yet verified:** everything on the desktop (`just switch` there,
+then the Nikon over PTP), and a phone over USB/MTP.
 
 ## Orca Cloud login failing on OrcaSlicer 2.4.2 (2026-12-09)
 
