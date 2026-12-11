@@ -1,14 +1,15 @@
 # the-entertaining-nios-desktop
 
 An ASRock B550M Pro4 with a Ryzen 5 5600X, 16 GB of RAM and a Radeon RX 6600,
-still running CachyOS. It is the only host that imports `profiles/gaming.nix`,
-and it carries the full Noctalia desktop stack, on Umbriel since 2026-10-20
-(niri before).
+installed with nixos-anywhere (its old CachyOS install stays on the SATA SSD
+as a fallback). It imports `profiles/gaming.nix`, as theseus does, and it
+carries the full Noctalia desktop stack, on Umbriel since 2026-10-20 (niri
+before).
 
 Wired on the Nix side: real `disko.nix` (both disks), `features.nix`, a
 generated `hardware-configuration.nix`, a `nixosConfigurations` entry in
 `flake.nix`, a dedicated sops age key registered in `.sops.yaml`, an
-encrypted `secrets/secrets.yaml` + `secrets.nix`, and the five
+encrypted `secrets/secrets.yaml` + `secrets.nix`, and the six
 `modules/desktop/*` imports matching `features.umbriel = true`.
 
 `secrets.nix` provisions two things: the login password hash, and a real
@@ -30,33 +31,22 @@ Two disks, deliberately asymmetric:
 
 - **1 TB Samsung 980 NVMe** — the system disk, addressed by `by-id`. Whole
   disk: 1 G ESP, 16 G swap (hibernation), btrfs root with the repo's standard
-  subvolumes. Currently holds Windows, which the install replaces.
+  subvolumes. It held Windows before the install.
 - **2 TB drive** — bulk storage, plain ext4 at `/mnt/storage` with a
-  `~/Storage` symlink, `nofail` so a missing drive can't block boot. Now
-  physically attached and addressed by its real `by-id` path (Seagate
-  ST2000DM008, serial ZK3055P8). It still carries its old NTFS partition
-  labelled `Extra`, which the install destroys.
+  `~/Storage` symlink, `nofail` so a missing drive can't block boot. It is
+  addressed by its real `by-id` path (Seagate ST2000DM008, serial
+  ZK3055P8). The install destroyed its old NTFS partition (`Extra`).
 
-The 500 GB Samsung 860 EVO holding the live CachyOS install is deliberately
+The 500 GB Samsung 860 EVO holding the old CachyOS install is deliberately
 **not** declared in `disko.nix` at all, so the install leaves it alone and it
 stays bootable as a fallback system.
 
-Left to do before this host can actually be installed:
-
-- [ ] Copy anything worth keeping off the 2 TB drive's existing NTFS
-      partition (`Extra`) — `disko` reformats the whole disk.
-- [ ] Run `nixos-anywhere` — the destructive step. It wipes the NVMe
-      (Windows) and reformats the 2 TB drive.
-
-After install:
-
-- [ ] `git clone <this repo> ~/.dotfiles` — **not optional** with
-      `features.umbriel`. Umbriel's TOML config and Noctalia's wallpapers are live
-      symlinks into that clone and dangle silently without it
-      (`docs/live-dotfiles.md`).
-- [ ] `sudo tailscale up`, and `ssh-add ~/.ssh/id_ed25519` once from inside a
-      real graphical session (not an SSH shell — see `docs/decisions.md` for
-      why `ssh-add -l` is the wrong way to check it worked).
+Installed and set up: nixos-anywhere ran (wiping Windows and the 2 TB
+drive's NTFS partition), `~/.dotfiles` is cloned over SSH — **not optional**
+with `features.umbriel`, since Umbriel's TOML config and Noctalia's
+wallpapers are live symlinks into it (`docs/live-dotfiles.md`) — and the host
+is on the tailnet with its GitHub key loaded. Dated history in
+`docs/decisions.md`, "Host verification log".
 
 Pending since 2026-12-09 (theseus got these the same day, see
 `docs/decisions.md`, "Luciole replaces Nautilus on the Umbriel hosts" and

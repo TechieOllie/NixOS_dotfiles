@@ -6185,6 +6185,12 @@ state. Where a fuller write-up exists, the entry points at it.
 - 2026-11-05: streamed gamepads after the `uinput` group fix (a wired
   Xbox pad on theseus, through Moonlight). See "Streamed gamepads lost
   `/dev/uinput` to KDE Connect (2026-11-05)".
+- 2026-12-11, operator-reported (not observed in this session): a local
+  Umbriel login on the physical screens and Steam under Umbriel's Xwayland
+  both work, closing the two items left open on 2026-10-20. A Bluetooth pad
+  on `xpadneo` is remembered working too, but not rechecked — confirm with
+  `lsmod | grep hid_xpadneo` and the pad bound under it next time one is
+  paired.
 
 **`inotmac`**
 
