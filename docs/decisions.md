@@ -6077,6 +6077,67 @@ Luciole's sidebar because Luciole has no Projects icon; a custom pin icon is
 Luciole-only state (`~/.local/state/luciole/state.toml`, written by its
 **Change Icon…**), so it's set in the UI rather than declared.
 
+## Two VPNs on theseus: home WireGuard and ESEO's OpenVPN (2026-12-16)
+
+Declared in `hosts/theseus/default.nix` as `ensureProfiles` entries beside
+eduroam, toggled by hand from Noctalia's network panel (the Wi-Fi widget).
+Neither autoconnects.
+
+- **"ESEOLAB VPN": WireGuard to the UniFi router at home**, from the
+  UniFi-generated client file. NetworkManager's native WireGuard, no plugin.
+  It is a full tunnel (`0.0.0.0/0`, `::/0`). The private key and the
+  endpoint are in sops (`vpn-env`), because the endpoint is the home
+  address and this repo is public; the peer's public key and the tunnel's
+  private addresses are in Nix. `ipv6.addr-gen-mode = "stable-privacy"`,
+  because a WireGuard link has no MAC to derive an EUI-64 link-local
+  address from, and NetworkManager logged `linklocal6: failed to get
+  interface identifier` every 10 s without it. It is named "ESEOLAB VPN"
+  rather than "ESEOLAB", which is also a saved Wi-Fi connection, so `nmcli
+  connection up <name>` stays unambiguous.
+- **"ESEO": the school's Stormshield SSL VPN, which is OpenVPN**, translated
+  from `openvpn_client.ovpn`. It needs `networking.networkmanager.plugins =
+  [ networkmanager-openvpn ]`, since NixOS installs no NetworkManager
+  plugins by default. The CA and client certificate are the appliance's
+  defaults (CN=openvpnclient), shared by every student, so they are
+  committed (`hosts/theseus/eseo-vpn-*.pem`). The client key is in sops
+  (`eseo-vpn-key`) because it is still a private key, and so is the login
+  (`vpn-env`). The password is stored in the profile (`password-flags =
+  0`), so the tunnel comes up with one click and nothing to type.
+  `auth-retry interact` and `hand-window` have no NetworkManager equivalent
+  and were dropped. The server pushes `register-dns`, which OpenVPN on
+  Linux rejects with an `Options error`. That is harmless.
+- **`remote-cert-tls = "server"` was added beyond the `.ovpn`.** Without it
+  OpenVPN warns `No server certificate verification method has been
+  enabled`, and with a client certificate shared by every student, a CA
+  check alone would accept any student's bundle posing as the server, which
+  would then receive the login. The school's server certificate carries the
+  server-auth usage: the tunnel came up with the option set, tested before
+  committing.
+- **Secrets were added with `sops set` as root**, since theseus has no
+  user-readable age key, only `/var/lib/sops-nix/key.txt`:
+  `sudo SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt sops set --value-stdin
+  <file> '["<key>"]'`, with the value JSON-encoded (`jq -Rs .`). The secret
+  files must exist before a switch. `environmentFiles` has no `-` prefix,
+  so a missing `vpn-env` fails the one unit that also writes eduroam's
+  profile.
+- **The `andrewdems/vpn-manager` Noctalia plugin was tried and dropped.** It
+  only drives `nmcli`, which Noctalia's own network panel already does for
+  VPNs. It also has a bug in every version up to 1.1.1: `service.luau`
+  calls a `splitLines` that is never defined, so its connection details
+  never loaded (`attempt to call a nil value`, line 699). Not reported
+  upstream when it was dropped. Its sidecar entries (the plugin list, its
+  setting, the `bar_2` slot and the bar layout holding it) were pruned
+  after removal, all identical to the Nix values once the plugin was gone.
+- **Open: Tailscale leaks DNS outside the WireGuard tunnel.** Tailscale
+  owns `/etc/resolv.conf` (`100.100.100.100`) and forwards to the Wi-Fi's
+  resolvers. tailscaled's packets carry fwmark `0x80000`, which `ip rule`
+  5210 sends to the `main` table, so they go out over Wi-Fi: `ip route get
+  <dns> mark 0x80000` shows `dev wlp0s20f3` with the tunnel up. The local
+  network sees every name looked up, and home LAN names don't resolve. The
+  profile's `dns-priority = -50` is written for systemd-resolved and does
+  nothing until it is on. The planned fix is `services.resolved.enable` on
+  theseus first, then on every host once verified. Deferred.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
@@ -6254,3 +6315,8 @@ state. Where a fuller write-up exists, the entry points at it.
   `qemu:///system` went through polkit authentication (wheel) instead of
   `libvirtd` membership. Membership itself is unconfirmed until the next
   reboot.
+- 2026-12-16: both VPNs connected. "ESEOLAB VPN" (WireGuard): the home
+  router answered pings and the public IP became the home address. "ESEO"
+  (OpenVPN): the tunnel came up with `remote-cert-tls server` enforced.
+  Both toggle from Noctalia's network panel. See "Two VPNs on theseus
+  (2026-12-16)", including the open DNS leak through Tailscale.
