@@ -6128,15 +6128,26 @@ Neither autoconnects.
   upstream when it was dropped. Its sidecar entries (the plugin list, its
   setting, the `bar_2` slot and the bar layout holding it) were pruned
   after removal, all identical to the Nix values once the plugin was gone.
-- **Open: Tailscale leaks DNS outside the WireGuard tunnel.** Tailscale
-  owns `/etc/resolv.conf` (`100.100.100.100`) and forwards to the Wi-Fi's
-  resolvers. tailscaled's packets carry fwmark `0x80000`, which `ip rule`
-  5210 sends to the `main` table, so they go out over Wi-Fi: `ip route get
-  <dns> mark 0x80000` shows `dev wlp0s20f3` with the tunnel up. The local
-  network sees every name looked up, and home LAN names don't resolve. The
-  profile's `dns-priority = -50` is written for systemd-resolved and does
-  nothing until it is on. The planned fix is `services.resolved.enable` on
-  theseus first, then on every host once verified. Deferred.
+- **Tailscale leaked DNS outside the WireGuard tunnel; fixed the same day
+  with systemd-resolved.** Before, Tailscale owned `/etc/resolv.conf`
+  (`100.100.100.100`) and forwarded every query to the Wi-Fi's resolvers.
+  tailscaled's packets carry fwmark `0x80000`, which `ip rule` 5210 sends to
+  the `main` table, so they went out over Wi-Fi: `ip route get <dns> mark
+  0x80000` showed `dev wlp0s20f3` with the tunnel up. The local network saw
+  every name looked up, and home LAN names didn't resolve. Now
+  `services.resolved` is on (theseus only so far) with
+  `networking.networkmanager.dns = "systemd-resolved"`, the setup
+  Tailscale's Linux DNS guide recommends. Tailscale configures only
+  `tailscale0` (its domain and `100.x` reverse zones), and the tunnel's
+  `dns-priority = -50` makes `wg-home` the only default-route DNS link
+  (`~.`, 192.168.4.1) while it is up, with Wi-Fi's dropped. `MulticastDNS`
+  and `LLMNR` are off: Avahi keeps mDNS and port 5353 for printing, and
+  LLMNR would broadcast lookups. Tailscale only picks its DNS mode at start,
+  so the first switch needed `systemctl restart tailscaled`. Verified live:
+  general names over `wg-home` with the tunnel up and over Wi-Fi without
+  it, tailnet names over `tailscale0` either way, and home LAN names over
+  the tunnel. Spreading it to the other hosts (`modules/system/networking.nix`)
+  is still to do.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
@@ -6318,5 +6329,6 @@ state. Where a fuller write-up exists, the entry points at it.
 - 2026-12-16: both VPNs connected. "ESEOLAB VPN" (WireGuard): the home
   router answered pings and the public IP became the home address. "ESEO"
   (OpenVPN): the tunnel came up with `remote-cert-tls server` enforced.
-  Both toggle from Noctalia's network panel. See "Two VPNs on theseus
-  (2026-12-16)", including the open DNS leak through Tailscale.
+  Both toggle from Noctalia's network panel. Same day, systemd-resolved:
+  no DNS over Wi-Fi with the tunnel up, tailnet and home names resolve. See
+  "Two VPNs on theseus (2026-12-16)".
