@@ -194,6 +194,28 @@
     ipv6.method = "auto";
   };
 
+  # systemd-resolved, so each link carries its own DNS. Without it Tailscale
+  # owns /etc/resolv.conf and forwards every query to the Wi-Fi's
+  # resolvers from tailscaled itself, whose fwmark routes around the
+  # WireGuard tunnel below: the local network saw every name looked up
+  # while "ESEOLAB VPN" was up. With it, Tailscale only answers for its own
+  # domain on tailscale0, and the tunnel's negative dns-priority makes the
+  # home router the only resolver while it is up. NetworkManager would
+  # detect resolved's stub symlink by itself; `dns` says so explicitly, as
+  # Tailscale's Linux DNS guide and the NixOS wiki do. mDNS stays with
+  # Avahi (modules/services/printing.nix), which already holds port 5353;
+  # LLMNR is off, since it broadcasts lookups to the local network.
+  # theseus first; every host once verified (docs/decisions.md, "Two VPNs
+  # on theseus").
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      MulticastDNS = false;
+      LLMNR = false;
+    };
+  };
+  networking.networkmanager.dns = "systemd-resolved";
+
   # Two VPNs, declared beside eduroam for the same reason: they describe
   # where this laptop goes. Both are plain NetworkManager connections,
   # toggled by hand from Noctalia's network panel (the Wi-Fi widget), and
