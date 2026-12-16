@@ -164,32 +164,130 @@
   # CA and RADIUS server name so the password is only ever sent to it.
   # Host-level, like inotmac's home network: it describes where this one
   # laptop goes. The login and password come from sops (./secrets.nix),
-  # substituted by name when NetworkManager writes the profile.
-  networking.networkmanager.ensureProfiles = {
-    environmentFiles = [ config.sops.secrets.eduroam-env.path ];
-    profiles.eduroam = {
-      connection = {
-        id = "eduroam";
-        type = "wifi";
-        autoconnect = true;
-      };
-      wifi = {
-        ssid = "eduroam";
-        mode = "infrastructure";
-      };
-      wifi-security.key-mgmt = "wpa-eap";
-      "802-1x" = {
-        eap = "peap";
-        phase2-auth = "mschapv2";
-        identity = "$EDUROAM_IDENTITY";
-        anonymous-identity = "$EDUROAM_IDENTITY";
-        password = "$EDUROAM_PASSWORD";
-        ca-cert = "${./eduroam-ca.pem}";
-        altsubject-matches = "DNS:eduroam.eseo.fr";
-      };
-      ipv4.method = "auto";
-      ipv6.method = "auto";
+  # substituted by name when NetworkManager writes the profile — as are the
+  # VPNs' below, from their own file.
+  networking.networkmanager.ensureProfiles.environmentFiles = [
+    config.sops.secrets.eduroam-env.path
+    config.sops.secrets.vpn-env.path
+  ];
+  networking.networkmanager.ensureProfiles.profiles.eduroam = {
+    connection = {
+      id = "eduroam";
+      type = "wifi";
+      autoconnect = true;
     };
+    wifi = {
+      ssid = "eduroam";
+      mode = "infrastructure";
+    };
+    wifi-security.key-mgmt = "wpa-eap";
+    "802-1x" = {
+      eap = "peap";
+      phase2-auth = "mschapv2";
+      identity = "$EDUROAM_IDENTITY";
+      anonymous-identity = "$EDUROAM_IDENTITY";
+      password = "$EDUROAM_PASSWORD";
+      ca-cert = "${./eduroam-ca.pem}";
+      altsubject-matches = "DNS:eduroam.eseo.fr";
+    };
+    ipv4.method = "auto";
+    ipv6.method = "auto";
+  };
+
+  # Two VPNs, declared beside eduroam for the same reason: they describe
+  # where this laptop goes. Both are plain NetworkManager connections,
+  # toggled by hand from Noctalia's network panel (the Wi-Fi widget), and
+  # neither autoconnects. Being declared, they live in /run (root-only,
+  # rewritten at every boot), so they can't be edited or deleted from any
+  # UI: change them here.
+  #
+  # Every key, the home address and the school login come from sops
+  # (./secrets.nix, `vpn-env` and `eseo-vpn-key`); the certificates in this
+  # directory are public.
+
+  # Home, through the UniFi router's WireGuard server — NetworkManager's
+  # native WireGuard, no plugin needed. The settings are the UniFi-generated
+  # client file's: a full tunnel (every IPv4 and IPv6 route) with the
+  # router as resolver. The negative DNS priority makes the tunnel's
+  # resolver the only one while it is up, so names don't leak to the local
+  # network's DNS, and the home LAN's own names resolve.
+  networking.networkmanager.ensureProfiles.profiles.home-vpn = {
+    connection = {
+      id = "ESEOLAB VPN";
+      type = "wireguard";
+      interface-name = "wg-home";
+      autoconnect = false;
+    };
+    wireguard.private-key = "$WG_HOME_PRIVATE_KEY";
+    # The router's public key, so public; the section name is the peer.
+    "wireguard-peer.kx7urNI0j9YTas2347F1qvgbjZzipCkYR30VMKrowgE=" = {
+      endpoint = "$WG_HOME_ENDPOINT";
+      allowed-ips = "0.0.0.0/0;::/0;";
+    };
+    ipv4 = {
+      method = "manual";
+      address1 = "192.168.4.2/32";
+      dns = "192.168.4.1;";
+      dns-priority = -50;
+    };
+    ipv6 = {
+      method = "manual";
+      address1 = "fdd9:e72d:f668:3d51::2/128";
+      dns = "fdd9:e72d:f668:3d51::1;";
+      dns-priority = -50;
+      # A WireGuard interface has no MAC, so NetworkManager's default
+      # EUI-64 link-local address can't be derived and it logs
+      # `linklocal6: failed to get interface identifier` every 10 s.
+      addr-gen-mode = "stable-privacy";
+    };
+  };
+
+  # ESEO's VPN: a Stormshield SSL VPN, which is OpenVPN underneath, and
+  # needs NetworkManager's OpenVPN plugin. Translated from the school's
+  # openvpn_client.ovpn. The CA and client certificate are the appliance's
+  # defaults, shared by every student (CN=openvpnclient) — what identifies
+  # you is the login, sent as auth-user-pass. The client key is still a
+  # private key, so it is in sops rather than here; openvpn reads it as root
+  # before dropping privileges. `auth-retry interact` and `hand-window` from
+  # the .ovpn have no NetworkManager equivalent and are left out.
+  networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
+  networking.networkmanager.ensureProfiles.profiles.eseo-vpn = {
+    connection = {
+      id = "ESEO";
+      type = "vpn";
+      autoconnect = false;
+    };
+    vpn = {
+      service-type = "org.freedesktop.NetworkManager.openvpn";
+      connection-type = "password-tls";
+      remote = "77.158.156.138";
+      port = "443";
+      proto-tcp = "yes";
+      dev-type = "tun";
+      ca = "${./eseo-vpn-ca.pem}";
+      cert = "${./eseo-vpn-cert.pem}";
+      key = config.sops.secrets.eseo-vpn-key.path;
+      # The key is unencrypted: never ask for its passphrase.
+      cert-pass-flags = "4";
+      # Every student holds a client certificate from this same CA, so a
+      # CA check alone would accept any of them posing as the server — and
+      # take the login. This also requires the server-auth key usage.
+      remote-cert-tls = "server";
+      cipher = "AES-256-CBC";
+      data-ciphers = "AES-256-CBC";
+      tls-cipher = "TLS-ECDHE-RSA-WITH-AES-128-CBC-SHA256";
+      auth = "SHA256";
+      compress = "lz4";
+      reneg-seconds = "0";
+      username = "$ESEO_VPN_USERNAME";
+      # 0: the password is stored in the profile rather than asked of a
+      # secret agent, so the tunnel comes up from one click with nothing
+      # to type.
+      password-flags = "0";
+    };
+    vpn-secrets.password = "$ESEO_VPN_PASSWORD";
+    ipv4.method = "auto";
+    ipv6.method = "auto";
   };
 
   # The latest released stable at first install (2026-10-19; 26.11 is not
