@@ -68,7 +68,7 @@ Pending since 2026-12-09 (theseus got these the same day, see
 - [x] Remove what Home Manager leaves behind (done 2026-12-18): `~/.local/share/icons/Papirus`,
       `Papirus-Dark` and `Papirus-Light`, and the empty `~/Public` and
       `~/Templates`.
-- [ ] Set up Luciole's sidebar like theseus's (Nautilus-style): Home,
+- [x] Set up Luciole's sidebar like theseus's (copied from theseus 2026-12-18) (Nautilus-style): Home,
       Recent, Trash, a separator, then Documents, Downloads, Music,
       Pictures, Projects (icon `folder-code`), Videos; Desktop hidden. It
       lives in `~/.local/state/luciole/state.toml`, Luciole's private state,
