@@ -36,9 +36,9 @@
   sops.secrets.eduroam-env = { };
 
   # The two VPNs in ./default.nix. `vpn-env` is another NetworkManager
-  # environment file, four lines: `WG_HOME_PRIVATE_KEY=`,
-  # `WG_HOME_ENDPOINT=<home address>:51820` (the home IP is no one else's
-  # business, and this repo is public), `ESEO_VPN_USERNAME=` and
+  # environment file, four lines: `WG_ESEOLAB_PRIVATE_KEY=`,
+  # `WG_ESEOLAB_ENDPOINT=<club address>:51820` (the club's public IP is no
+  # one else's business, and this repo is public), `ESEO_VPN_USERNAME=` and
   # `ESEO_VPN_PASSWORD=`. `eseo-vpn-key` is the PEM client key from the
   # school's OpenVPN bundle, read by openvpn as root. Both must exist before
   # a switch: a missing environment file fails the unit that also writes

@@ -6077,17 +6077,19 @@ Luciole's sidebar because Luciole has no Projects icon; a custom pin icon is
 Luciole-only state (`~/.local/state/luciole/state.toml`, written by its
 **Change Icon…**), so it's set in the UI rather than declared.
 
-## Two VPNs on theseus: home WireGuard and ESEO's OpenVPN (2026-12-16)
+## Two VPNs on theseus: the club's WireGuard and ESEO's OpenVPN (2026-12-16)
 
 Declared in `hosts/theseus/default.nix` as `ensureProfiles` entries beside
 eduroam, toggled by hand from Noctalia's network panel (the Wi-Fi widget).
 Neither autoconnects.
 
-- **"ESEOLAB VPN": WireGuard to the UniFi router at home**, from the
-  UniFi-generated client file. NetworkManager's native WireGuard, no plugin.
+- **"ESEOLAB VPN": WireGuard to the ESEOLAB club network's UniFi
+  router**, from the UniFi-generated client file, on interface
+  `wg-eseolab` (`wg-home` until 2026-12-18). NetworkManager's native
+  WireGuard, no plugin.
   It is a full tunnel (`0.0.0.0/0`, `::/0`). The private key and the
-  endpoint are in sops (`vpn-env`), because the endpoint is the home
-  address and this repo is public; the peer's public key and the tunnel's
+  endpoint are in sops (`vpn-env`), because the endpoint is the club's
+  public address and this repo is public; the peer's public key and the tunnel's
   private addresses are in Nix. `ipv6.addr-gen-mode = "stable-privacy"`,
   because a WireGuard link has no MAC to derive an EUI-64 link-local
   address from, and NetworkManager logged `linklocal6: failed to get
@@ -6134,18 +6136,18 @@ Neither autoconnects.
   tailscaled's packets carry fwmark `0x80000`, which `ip rule` 5210 sends to
   the `main` table, so they went out over Wi-Fi: `ip route get <dns> mark
   0x80000` showed `dev wlp0s20f3` with the tunnel up. The local network saw
-  every name looked up, and home LAN names didn't resolve. Now
+  every name looked up, and the club LAN's names didn't resolve. Now
   `services.resolved` is on (theseus only so far) with
   `networking.networkmanager.dns = "systemd-resolved"`, the setup
   Tailscale's Linux DNS guide recommends. Tailscale configures only
   `tailscale0` (its domain and `100.x` reverse zones), and the tunnel's
-  `dns-priority = -50` makes `wg-home` the only default-route DNS link
+  `dns-priority = -50` makes `wg-eseolab` (then `wg-home`) the only default-route DNS link
   (`~.`, 192.168.4.1) while it is up, with Wi-Fi's dropped. `MulticastDNS`
   and `LLMNR` are off: Avahi keeps mDNS and port 5353 for printing, and
   LLMNR would broadcast lookups. Tailscale only picks its DNS mode at start,
   so the first switch needed `systemctl restart tailscaled`. Verified live:
-  general names over `wg-home` with the tunnel up and over Wi-Fi without
-  it, tailnet names over `tailscale0` either way, and home LAN names over
+  general names over the tunnel with the tunnel up and over Wi-Fi without
+  it, tailnet names over `tailscale0` either way, and club LAN names over
   the tunnel. Moved to `modules/system/networking.nix` for every host the
   same day, once verified on theseus. Moonshine's sandbox was checked
   first: it binds every top-level `/run` entry except udev's, so
@@ -6332,8 +6334,8 @@ state. Where a fuller write-up exists, the entry points at it.
   `qemu:///system` went through polkit authentication (wheel) instead of
   `libvirtd` membership. Membership itself is unconfirmed until the next
   reboot.
-- 2026-12-16: both VPNs connected. "ESEOLAB VPN" (WireGuard): the home
-  router answered pings and the public IP became the home address. "ESEO"
+- 2026-12-16: both VPNs connected. "ESEOLAB VPN" (WireGuard): the club's
+  router answered pings and the public IP became the club's address. "ESEO"
   (OpenVPN): the tunnel came up with `remote-cert-tls server` enforced.
   Both toggle from Noctalia's network panel. Same day, systemd-resolved:
   no DNS over Wi-Fi with the tunnel up, tailnet and home names resolve. See

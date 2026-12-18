@@ -205,24 +205,24 @@
   # (./secrets.nix, `vpn-env` and `eseo-vpn-key`); the certificates in this
   # directory are public.
 
-  # Home, through the UniFi router's WireGuard server — NetworkManager's
-  # native WireGuard, no plugin needed. The settings are the UniFi-generated
-  # client file's: a full tunnel (every IPv4 and IPv6 route) with the
-  # router as resolver. The negative DNS priority makes systemd-resolved
-  # (modules/system/networking.nix) use the tunnel's resolver alone while it
-  # is up, so names don't leak to the local
-  # network's DNS, and the home LAN's own names resolve.
-  networking.networkmanager.ensureProfiles.profiles.home-vpn = {
+  # The club's network (ESEOLAB), through its UniFi router's WireGuard
+  # server — NetworkManager's native WireGuard, no plugin needed. The
+  # settings are the UniFi-generated client file's: a full tunnel (every
+  # IPv4 and IPv6 route) with the router as resolver. The negative DNS
+  # priority makes systemd-resolved (modules/system/networking.nix) use the
+  # tunnel's resolver alone while it is up, so names don't leak to the
+  # local network's DNS, and the club LAN's own names resolve.
+  networking.networkmanager.ensureProfiles.profiles.eseolab-vpn = {
     connection = {
       id = "ESEOLAB VPN";
       type = "wireguard";
-      interface-name = "wg-home";
+      interface-name = "wg-eseolab";
       autoconnect = false;
     };
-    wireguard.private-key = "$WG_HOME_PRIVATE_KEY";
-    # The router's public key, so public; the section name is the peer.
+    wireguard.private-key = "$WG_ESEOLAB_PRIVATE_KEY";
+    # The club router's public key, so public; the section name is the peer.
     "wireguard-peer.kx7urNI0j9YTas2347F1qvgbjZzipCkYR30VMKrowgE=" = {
-      endpoint = "$WG_HOME_ENDPOINT";
+      endpoint = "$WG_ESEOLAB_ENDPOINT";
       allowed-ips = "0.0.0.0/0;::/0;";
     };
     ipv4 = {

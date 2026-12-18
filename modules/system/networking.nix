@@ -7,7 +7,7 @@
   # /etc/resolv.conf that whoever wrote last owns. Without it, Tailscale
   # took over resolv.conf and forwarded every query from tailscaled itself,
   # whose fwmark routes around any other tunnel: on theseus the local
-  # network saw every name looked up through the home WireGuard. With it,
+  # network saw every name looked up through the club WireGuard. With it,
   # Tailscale only answers for its own domain on tailscale0, and a VPN's
   # negative dns-priority makes its resolver the only one while it is up
   # (docs/decisions.md, "Two VPNs on theseus"). This is the setup
