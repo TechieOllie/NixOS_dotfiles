@@ -52,9 +52,16 @@ Pending since 2026-12-09 (theseus got these the same day, see
 `docs/decisions.md`, "Luciole replaces Nautilus on the Umbriel hosts" and
 "Colloid replaces Papirus"):
 
-- [ ] Update: `git pull` in `~/.dotfiles`, then `just switch`. This brings
+- [x] Update: `git pull` in `~/.dotfiles`, then `just switch`. This brings
       Luciole in place of Nautilus, Colloid icons in place of Papirus,
-      orca-slicer 2.5.3 and Umbriel 1.0.
+      orca-slicer 2.5.3 and Umbriel 1.0. Done 2026-12-18, along with
+      systemd-resolved (`tailscaled` restarted after, `tailscale0` on
+      `100.100.100.100`). The first attempt dropped into emergency mode
+      (blank screen, then a reboot back to the old generation): the
+      2026-12-06 libvirt commit mounts a `@vms` subvolume that had only been
+      created by hand on theseus. Created here as in
+      `docs/bootstrapping-a-host.md`, "Adding a subvolume to an installed
+      host", then the switch went through.
 - [ ] Check live: `Mod+E` opens Luciole, folders open in it by default, the
       file picker is Luciole's, Trash works, folder colours follow the
       wallpaper, and Orca Cloud signs in.
