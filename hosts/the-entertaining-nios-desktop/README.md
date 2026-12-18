@@ -62,10 +62,10 @@ Pending since 2026-12-09 (theseus got these the same day, see
       created by hand on theseus. Created here as in
       `docs/bootstrapping-a-host.md`, "Adding a subvolume to an installed
       host", then the switch went through.
-- [ ] Check live: `Mod+E` opens Luciole, folders open in it by default, the
+- [x] Check live: `Mod+E` opens Luciole, folders open in it by default, the
       file picker is Luciole's, Trash works, folder colours follow the
-      wallpaper, and Orca Cloud signs in.
-- [ ] Remove what Home Manager leaves behind: `~/.local/share/icons/Papirus`,
+      wallpaper, and Orca Cloud signs in. (Operator-confirmed 2026-12-18.)
+- [x] Remove what Home Manager leaves behind (done 2026-12-18): `~/.local/share/icons/Papirus`,
       `Papirus-Dark` and `Papirus-Light`, and the empty `~/Public` and
       `~/Templates`.
 - [ ] Set up Luciole's sidebar like theseus's (Nautilus-style): Home,
