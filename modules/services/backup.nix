@@ -75,10 +75,39 @@ lib.mkIf config.features.backup {
     inhibitsSleep = true;
   };
 
+  # Retry a failed run instead of losing the day. The Persistent timer
+  # fires the instant the laptop wakes, often before logind has finished
+  # the suspend, and systemd-inhibit then refuses ("The operation inhibition
+  # has been requested for is already running"): 7 runs lost that way in
+  # December 2026. A retry also rides out a NAS or tailnet that isn't up
+  # yet after resume. Four tries in all, then the unit fails for real and
+  # onFailure fires (auto-restart doesn't count as failed).
+  systemd.services.${unit} = {
+    onFailure = [ "${unit}-failed.service" ];
+    # Most of the race above is avoided by waiting for the sleep job itself
+    # to finish; logind clears its in-progress state a few ms after that,
+    # which is what the retry is for.
+    after = [
+      "systemd-suspend.service"
+      "systemd-hibernate.service"
+      "systemd-hybrid-sleep.service"
+      "systemd-suspend-then-hibernate.service"
+    ];
+    serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = "5min";
+      # Exit 3 is restic's "snapshot saved, some files unreadable": a retry
+      # would read the same files and upload another incomplete snapshot.
+      # Fail at once and notify instead.
+      RestartPreventExitStatus = 3;
+    };
+    startLimitIntervalSec = 3600;
+    startLimitBurst = 4;
+  };
+
   # A failed run is otherwise silent: say so on the desktop, through the
   # same systembus-notify channel smartd uses (modules/system/disk-health.nix).
   services.systembus-notify.enable = true;
-  systemd.services.${unit}.onFailure = [ "${unit}-failed.service" ];
   systemd.services."${unit}-failed" = {
     description = "Notify that the restic backup to the NAS failed";
     serviceConfig.Type = "oneshot";

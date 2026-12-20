@@ -126,7 +126,14 @@
     HandleLidSwitchExternalPower = "suspend";
     HandlePowerKey = "suspend-then-hibernate";
   };
-  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+  # On AC, suspend-then-hibernate stays a plain suspend, and the 2 h only
+  # starts counting once unplugged. That is what makes it safe for Noctalia's
+  # idle suspend and session-menu Suspend to use it too (home/noctalia.nix),
+  # whichever power source they fire on.
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "2h";
+    HibernateOnACPower = false;
+  };
 
   # Without this, the 2 h hibernate only happens by luck. When the suspend
   # wakes, systemd-sleep checks its timerfd at once, with no grace period, and

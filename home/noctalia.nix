@@ -311,10 +311,18 @@ in
               action = "logout";
               shortcut = "eacute";
             }
-            {
-              action = "lock_and_suspend";
-              shortcut = "quotedbl";
-            }
+            (
+              {
+                action = "lock_and_suspend";
+                shortcut = "quotedbl";
+              }
+              # On the laptop, the same sleep a lid close gets (see the idle
+              # block below for why). Noctalia still locks first, on logind's
+              # PrepareForSleep.
+              // lib.optionalAttrs osConfig.features.laptop {
+                command = "systemctl suspend-then-hibernate";
+              }
+            )
             {
               action = "reboot";
               shortcut = "apostrophe";
@@ -474,8 +482,16 @@ in
               enabled = true;
               timeout = 660;
             };
+            # Not the built-in `lock_and_suspend`: that is a plain suspend,
+            # which never hibernates, so an idle laptop slept until its
+            # battery ran out (16 h on the night of 2026-12-16). As a command
+            # it gets theseus's lid policy instead: hibernate after
+            # HibernateDelaySec on battery, stay suspended on AC
+            # (hosts/theseus/default.nix). Still locked first: Noctalia locks
+            # on logind's PrepareForSleep, and `lock` above fires earlier.
             lock-and-suspend = {
-              action = "lock_and_suspend";
+              action = "command";
+              command = "systemctl suspend-then-hibernate";
               enabled = true;
               timeout = 900;
             };

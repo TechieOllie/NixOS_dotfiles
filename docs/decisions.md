@@ -6156,6 +6156,37 @@ Neither autoconnects.
   switch to pick it up, and the desktop, which also runs Tailscale, a
   `systemctl restart tailscaled` after it.
 
+## theseus: backups lost to resume, idle sleep never hibernating (2026-12-20)
+
+**Backups.** Seven of December's daily runs failed with `systemd-inhibit`'s
+`The operation inhibition has been requested for is already running`. The
+Persistent timer fires the instant the laptop wakes, a few ms before logind
+marks the suspend finished, and `inhibitsSleep`'s block inhibitor is
+refused while a sleep operation is still in progress. The 2026-12-06 entry
+called this transient. It is, but it recurs about weekly, and each one
+loses a day, since the timer counts as fired. `modules/services/backup.nix`
+now sets `Restart=on-failure` (5 min apart, 4 starts an hour), which also
+rides out a tailnet that isn't up yet after resume. Auto-restart doesn't
+enter the failed state, so the desktop notification only fires once the
+retries run out. The unit is also ordered `After=` the four sleep services, which makes
+the backup's start wait for the sleep job itself. That avoids most of the
+race but not all of it: logind clears its in-progress state ~4 ms after the
+job ends. `RestartPreventExitStatus = 3` keeps restic's "snapshot saved,
+some files unreadable" from being retried into four incomplete snapshots.
+
+**Hibernate.** Since the 2026-12-04 grace hook, every lid-close sleep past
+2 h has hibernated. The long sleeps that didn't were all plain `suspend`,
+from Noctalia: its idle `lock_and_suspend` (15 min) and the session menu's
+Suspend both call logind's Suspend, which never hibernates. On 2026-12-16 an
+idle suspend lasted 16.4 h. Both now run `systemctl suspend-then-hibernate`
+on `features.laptop` hosts: the idle behaviour as `action = "command"`, and
+the menu entry through its `command` field. Locking still happens through
+Noctalia's PrepareForSleep hook. theseus also sets `HibernateOnACPower =
+false`, so on AC the countdown waits for the charger to come out and the
+machine stays in plain suspend until then. That keeps the "on AC, plain
+suspend" policy for these two paths as well. **Not yet verified live:** an
+idle suspend on battery that hibernates after 2 h.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
