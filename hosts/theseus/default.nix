@@ -135,6 +135,15 @@
     HibernateOnACPower = false;
   };
 
+  # At the critical battery level (UPower's PercentageAction, 2%), hibernate
+  # rather than NixOS's default of HybridSleep. A hybrid sleep stays in
+  # suspend, and the EC's battery events wake it as the charge runs out: it
+  # then resumes from RAM, discards the image, and dies with the session open
+  # (2026-12-24: hybrid-sleep at 2%, woke unprompted 2.5 min later, power lost
+  # a minute after). A hibernated machine is off, so nothing can wake it and
+  # the image survives until it is plugged in.
+  services.upower.criticalPowerAction = "Hibernate";
+
   # Without this, the 2 h hibernate only happens by luck. When the suspend
   # wakes, systemd-sleep checks its timerfd at once, with no grace period, and
   # hibernates only if the timer has already fired. But the RTC wake alarm

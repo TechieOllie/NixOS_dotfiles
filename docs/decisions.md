@@ -6187,6 +6187,49 @@ machine stays in plain suspend until then. That keeps the "on AC, plain
 suspend" policy for these two paths as well. **Not yet verified live:** an
 idle suspend on battery that hibernates after 2 h.
 
+## theseus lost power at 20%, then hybrid sleep woke itself (2026-12-23)
+
+On 2026-12-23 theseus went black instantly at 16:13, on battery, while Prism
+Launcher (Minecraft) drew a steady 33-38 W. UPower's last reading said 20%. The
+journal just stops: no shutdown, no panic, pstore empty. `framework_tool
+--uptimeinfo` showed the EC itself had restarted at that moment (reset flags
+`PowerOn`, `Hibernate`), so the whole machine had lost power, the EC included.
+A thermal halt would have left the EC running, so this was the battery cutting
+out, not heat and not Linux. `framework_tool --smartbattery` (it needs a real
+TTY for its unseal-key prompt, so not from a pipe) showed a healthy pack: 26
+cycles, 4623 of 4640 mAh, cells within 1 mV, no fault flags.
+
+Integrating UPower's rate history gave 28.7 Wh drawn against the gauge's 60% →
+20% (28.9 Wh), so the gauge hadn't drifted during the session. The suspect was
+a fixed offset: an 80% charge limit means the gauge rarely sees full or empty
+to recalibrate against. One full cycle tested that, with the limit lifted to
+100% and a logger writing UPower's percentage, energy, voltage and rate every
+10 s (`sync`ed so a cutoff couldn't lose the tail). Under the same load the
+battery ran 100% → 2% in 2 h 6 min, about 71 Wh, with the voltage falling
+smoothly to ~3.5 V a cell and no early cutoff. The likeliest reading is that
+the gauge was off and the full cycle recalibrated it. If it cuts out at 15-20%
+again, take it to Framework support.
+
+That run found a second problem. At 2% (UPower's `PercentageAction`) the
+critical action, NixOS's default `HybridSleep`, wrote the 2.9 GB image and
+suspended. 2.5 minutes later the machine woke with nobody touching it (screen
+off, then back on; the journal records no wake source, most likely the EC's
+battery events). A hybrid sleep that wakes resumes from RAM and discards the
+image, so it ran on at 2% until the power went, and the next boot was cold.
+`services.upower.criticalPowerAction = "Hibernate"` in
+`hosts/theseus/default.nix` fixes that: a hibernated machine is off, so
+nothing can wake it into a dying state and the image waits for the charger.
+UPower reads `UPower.conf` only at start and a switch doesn't restart it, so
+the new action took effect only after `sudo systemctl restart upower`. Check
+it live with `busctl call org.freedesktop.UPower /org/freedesktop/UPower
+org.freedesktop.UPower GetCriticalAction`. **Not yet verified live:** a
+critical-battery hibernate that resumes the session after charging.
+
+The charge limit stays in the EC (`framework_tool --charge-limit 80` or the
+BIOS). UPower's own charge-threshold feature writes the same EC value through
+`charge_control_end_threshold`, so it would fight the BIOS setting. It stays
+off. The EC takes no start threshold, so there's no minimum to set.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is
@@ -6222,7 +6265,7 @@ add the investigation here.
 - **A fresh install runs Noctalia's first theme pass before any app has started, and two things have already broken on it.** Every file a template writes, and every directory it creates on the way, exists before the app it themes has run once — which the desktop, themed long after its apps were set up, never exercised. theseus hit two on its first boot (2026-10-19): Home Manager's Ghostty `onChange` (`ghostty +validate-config`) failed the whole `home-manager-<user>.service` because `theme = "noctalia"` named a file not yet rendered (`home/ghostty.nix` seeds an empty one), and the community `steam` template created `~/.steam/steam` as a real *directory*, where Steam expects its own symlink to `~/.local/share/Steam`, so Steam's first launch died with `Couldn't set up Steam data` (`modules/programs/steam.nix` pre-creates the link with a tmpfiles `L`). Both are invisible to eval, to a closure build and to any already-provisioned host. When adding a template or a config that names a template's output, ask what happens on a machine where neither the output nor the app's own state exists yet.
 - **A Home-Manager-seeded copy of an app-recolored theme goes stale between theme passes.** `home/gtk.nix`'s `seedPapirusIcons` must re-copy Papirus from the store on every activation (`papirus-folders` rewrites the SVGs in place, so a store symlink can't work), which resets every folder icon to default blue — and Noctalia only runs a template when the theme actually *changes*, so folders stayed blue from one `nixos-rebuild switch` until the next wallpaper change. The seed now re-runs Noctalia's own cached `papirus-icons` `apply.sh` afterwards (best-effort, `|| true`), reusing that script so the accent-to-Papirus-color mapping stays in one place. It needs an explicit `lib.makeBinPath` because activation's PATH is minimal, and that list must include **`pkgs.getent`** — `papirus-folders` resolves the home directory with `getent passwd` and otherwise dies with the opaque `Error: Failed to apply papirus-folders`. Invisible to eval and to a full closure build; found by replaying the activation sequence on the live host.
 - **`home.sessionVariables` values are not shell-expanded.** They're written into a script as-is, so `"$XDG_CONFIG_HOME/..."` silently resolves to a broken path. Use `${config.xdg.configHome}`.
-- **A `services.logind.settings` change does nothing until logind re-reads its config, and a switch doesn't make it.** (Added 2026-10-20.) theseus got `HandlePowerKey = "suspend-then-hibernate"` at 15:41, switched to it at 16:05 (`switch-to-configuration test`, then `boot`), and at 19:16 the key still powered the laptop off. The journal shows logind logging `Power key pressed short.` then `Powering off...`, the systemd default. That logind had started with the 15:50 boot and ran for 3 h 26 min, straight through the switch. The rendered `/etc/systemd/logind.conf` was already correct; the daemon just never re-read it. NixOS gives `systemd-logind` `X-ReloadIfChanged=true` (never restart it, since that drops every session), but `switch-to-configuration` only acts on that when the *unit file* changes, and `logind.conf` isn't one of its triggers. After the 22:45 reboot, the D-Bus property read `suspend-then-hibernate` and the next press went to logind's suspend path. The unit is `Type=notify-reload`, so `sudo systemctl reload systemd-logind` should re-read the file in place without ending the session; that hasn't been exercised here (no passwordless sudo on theseus). Check the live value over D-Bus (`busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandlePowerKey`, likewise `HandleLidSwitch`…), never the file. The same applies to any daemon whose config is an `/etc` file outside its unit.
+- **A `services.logind.settings` change does nothing until logind re-reads its config, and a switch doesn't make it.** (Added 2026-10-20.) theseus got `HandlePowerKey = "suspend-then-hibernate"` at 15:41, switched to it at 16:05 (`switch-to-configuration test`, then `boot`), and at 19:16 the key still powered the laptop off. The journal shows logind logging `Power key pressed short.` then `Powering off...`, the systemd default. That logind had started with the 15:50 boot and ran for 3 h 26 min, straight through the switch. The rendered `/etc/systemd/logind.conf` was already correct; the daemon just never re-read it. NixOS gives `systemd-logind` `X-ReloadIfChanged=true` (never restart it, since that drops every session), but `switch-to-configuration` only acts on that when the *unit file* changes, and `logind.conf` isn't one of its triggers. After the 22:45 reboot, the D-Bus property read `suspend-then-hibernate` and the next press went to logind's suspend path. The unit is `Type=notify-reload`, so `sudo systemctl reload systemd-logind` should re-read the file in place without ending the session; that hasn't been exercised here (no passwordless sudo on theseus). Check the live value over D-Bus (`busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandlePowerKey`, likewise `HandleLidSwitch`…), never the file. The same applies to any daemon whose config is an `/etc` file outside its unit. UPower is one (2026-12-24): `UPower.conf` changed on a switch and `upowerd` kept the old critical action until `sudo systemctl restart upower`.
 - **"Existing file … would be clobbered" during activation**: retry the switch once before assuming the config is wrong. It has occurred as a one-off home-manager activation-ordering race. **Not always a race (2026-11-30):** after the nixpkgs bump took Vesktop from 1.6.7 to 1.6.9, theseus's switch failed on `~/.config/vesktop/settings.json`, which the new Vesktop had rewritten as a regular file two minutes earlier — every default key filled in, and `splashTheming` re-saving the splash colours from the current theme, so it recurs on every theme change. A retry fails identically. Home Manager's Vesktop module has the answer built in: `mutableSettings = true` (and `vencord.mutableSettings` for Vencord's file, which it rewrites on every plugin toggle) stops linking the file and merges the declared keys over the app's own on each activation, declared values winning. `force = true` was rejected: it would discard everything the app adds on each switch, and the next app write would replace the symlink again anyway.
 - **An ad-hoc SSH shell has no session context.** `UMBRIEL_SOCKET`/`WAYLAND_DISPLAY` (or `NIRI_SOCKET` on the VM), `SSH_AUTH_SOCK`, and friends are scoped to the graphical session's own systemd user manager; export them manually (`systemctl --user show-environment`) when driving a live session over SSH. On the VM this is packaged as the `in-session` wrapper (`ssh ol@<vm> in-session niri msg windows`); on a real host it's still manual. With nobody at the desktop, a whole session can still be exercised over SSH: a headless Weston (`--backend=headless --renderer=gl`) stands in for Moonshine's compositor, the `moonshine-desktop` wrapper runs against it as a transient user unit, and `grim`/`wtype` (from `nix shell`) screenshot and type into the nested Umbriel — `docs/decisions.md`, "Testing it remotely, and two teardown bugs it found". Clean up the transient units and any runtime drop-ins afterwards.
 - **`Terminal=true` in a `.desktop` entry does nothing in this session.** There's no desktop environment to answer "which terminal?", and glib picks from a hardcoded list (xterm, gnome-terminal, konsole, …) that Ghostty isn't on. It fails *silently and misleadingly*: `xdg-open somefile.txt`, with `text/plain` resolving to Neovim's own `Terminal=true` entry, opened Zen Browser and left an orphaned headless `nvim` behind. Any terminal program that needs a desktop entry must spawn the terminal itself — `home/neovim.nix` overrides the `nvim` entry with `Exec=ghostty -e nvim %F` and `Terminal=false`.
