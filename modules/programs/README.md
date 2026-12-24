@@ -20,10 +20,10 @@ because all of that is NixOS-side; the user-level half of the same feature —
 Heroic and umu-launcher — lives in `home/heroic.nix`, the same split
 `modules/desktop/niri.nix` draws against `home/niri.nix`.
 
-`steam.nix` imports two flake inputs itself (`chaotic` for `proton-cachyos`,
-`millennium` for the patched Steam), rather than having them imported
-unconditionally in `lib/mkHost.nix` — a host that isn't a gaming host carries
-neither. Both are pinned *without* `inputs.nixpkgs.follows`, deliberately: see
-the comments on those inputs in `flake.nix`.
+`steam.nix` imports the `chaotic` flake input itself (for `proton-cachyos`),
+rather than having it imported unconditionally in `lib/mkHost.nix` — a host
+that isn't a gaming host doesn't carry it. It is pinned *without*
+`inputs.nixpkgs.follows`, deliberately: see its comment in `flake.nix`.
+Millennium comes from nixpkgs (`steamWithMillennium`).
 
 Full rationale: [`ARCHITECTURE.md`](../../ARCHITECTURE.md).

@@ -10,11 +10,11 @@ desktop's CachyOS kernel and its `lact` GPU control all live directly in
 that host's own `default.nix`, because they describe one particular machine
 rather than a capability another host could opt into.
 
-`controllers.nix` (`config.features.gaming`): the `xone` and
-`xpadneo` out-of-tree kernel modules for wired/dongle and Bluetooth Xbox
-controllers respectively. Being out-of-tree kernel modules is exactly why
-they're here and not in `home/` — they build against the running kernel, and
-are the part of the gaming stack most likely to break on a kernel bump.
+`controllers.nix` (`config.features.gaming`): the
+out-of-tree `xpadneo` kernel module for Bluetooth Xbox controllers (wired
+ones use the kernel's own `xpad`). Being an out-of-tree module is exactly why
+it's here and not in `home/` — it builds against the running kernel, and is
+the part of the gaming stack most likely to break on a kernel bump.
 
 `ntsync.nix` (`config.features.gaming`) loads the in-tree `ntsync` kernel
 module, which Proton uses for Windows synchronisation primitives when

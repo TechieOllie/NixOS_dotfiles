@@ -9,14 +9,13 @@
   pkgs,
   vars,
   chaotic,
-  millennium,
   ...
 }:
 {
   imports = [
-    # Both are imported here, in the one module that consumes them, rather
-    # than in lib/mkHost.nix — a host that never sets features.gaming
-    # shouldn't carry either flake's overlay. Same rule the desktop modules
+    # Imported here, in the one module that consumes it, rather than in
+    # lib/mkHost.nix — a host that never sets features.gaming shouldn't
+    # carry the flake's overlay. Same rule the desktop modules
     # follow for noctalia.
     #
     # chaotic.nixosModules.default is the "unstable" entry point (this repo
@@ -27,20 +26,14 @@
   ];
 
   config = lib.mkIf config.features.gaming {
-    # Millennium ships an overlay rather than a NixOS module: it exports a
-    # `millennium-steam` that is upstream's own steam derivation overridden
-    # with Millennium's bootstrap shim preloaded, so it drops straight into
-    # programs.steam.package below.
-    nixpkgs.overlays = [ millennium.overlays.default ];
-
     programs.steam = {
       enable = true;
 
-      # Steam with Millennium's loader injected. Note this derivation comes
-      # from Millennium's *own* pinned nixpkgs, not this repo's — see the
-      # `millennium` input's comment in flake.nix for why that pin can't be
-      # made to follow ours.
-      package = pkgs.millennium-steam;
+      # Steam with Millennium's loader injected, from nixpkgs since
+      # 2026-12-24: upstream deleted its own flake in 3.7.0 in favour of
+      # this package, which links the loader into Steam's steamrt64/ on
+      # every launch.
+      package = pkgs.steamWithMillennium;
 
       # proton-cachyos over stock Proton, by operator choice: CachyOS's fork
       # carries the scheduler and Wine patches that machine is already

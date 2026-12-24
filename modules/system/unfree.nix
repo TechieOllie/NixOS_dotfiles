@@ -42,18 +42,12 @@
       # unfree error pointing at the new file.
       "intellij-idea"
       # Steam and the pieces the NixOS steam module pulls in around it.
-      # Millennium's own `millennium-steam` is built inside that flake's
-      # pinned nixpkgs (which sets allowUnfree itself), but the module
-      # still touches this repo's own steam derivations, so both names are
-      # needed here.
+      # "steam-with-millennium" is nixpkgs' steamWithMillennium, the one
+      # modules/programs/steam.nix installs; it is an override of the plain
+      # steam, whose own names are still checked too.
+      "steam-with-millennium"
       "steam"
       "steam-unwrapped"
-      # Microsoft's firmware blob for the Xbox Wireless Adapter, which
-      # hardware.xone extracts and loads. Not obvious from the option name
-      # — it surfaced only as an eval failure a long way from
-      # modules/hardware/controllers.nix, which is the second reason (after
-      # the features.niri gate above) this list stopped being desktop-only.
-      "xone-dongle-firmware"
       # Google Chrome's own EULA rather than an OSS license (confirmed via
       # `nix eval nixpkgs#google-chrome.meta.license.shortName`: "unfree").
       # inotmac's browser choice — see modules/programs/chrome.nix, which

@@ -10,7 +10,6 @@
   noctalia,
   zen-browser,
   chaotic,
-  millennium,
   moonshine,
   nix-citizen,
   claude-code,
@@ -30,9 +29,9 @@ nixpkgs.lib.nixosSystem {
   # disko/sops-nix they're desktop-specific and opt-in, so their nixosModules
   # are imported by modules/desktop/{greetd,noctalia}.nix themselves (the
   # files that actually use them), keeping mkHost feature-agnostic.
-  # chaotic/millennium get the identical treatment for the gaming stack:
-  # modules/programs/steam.nix imports them, so a host that isn't a gaming
-  # host never pulls either into its closure. moonshine likewise, imported
+  # chaotic gets the identical treatment for the gaming stack:
+  # modules/programs/steam.nix imports it, so a host that isn't a gaming
+  # host never pulls it into its closure. moonshine likewise, imported
   # by modules/services/moonshine.nix, nix-citizen by
   # modules/programs/star-citizen.nix, umbriel by
   # modules/desktop/umbriel.nix, and luciole by modules/desktop/luciole.nix. nixos-hardware is the one a *host* imports
@@ -43,7 +42,6 @@ nixpkgs.lib.nixosSystem {
       noctalia-greeter
       noctalia
       chaotic
-      millennium
       moonshine
       nix-citizen
       umbriel

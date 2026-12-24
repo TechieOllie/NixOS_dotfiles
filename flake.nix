@@ -56,24 +56,13 @@
     # sync.
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-    # Millennium (Steam client mod framework) is likewise absent from
-    # nixpkgs — there's an open packaging request, and upstream ships this
-    # flake instead. It pins its own nixpkgs on purpose (its Bun
-    # fixed-output derivation is version-sensitive and breaks when the
-    # revision moves), so following ours is not an option either. The cost
-    # is a third nixpkgs in the closure and a Steam that trails ours by a
-    # patch release.
-    millennium = {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    };
-
     # Moonshine, a headless Moonlight-compatible game/desktop streaming
     # server. Not in nixpkgs (confirmed against this repo's pinned
     # revision); upstream ships the flake, whose nixosModules.moonshine is
     # the whole install procedure — lingering, uinput/uhid, udev rules, the
     # moonshine-wsi Vulkan layer and the system unit — done declaratively.
     #
-    # Unlike noctalia/chaotic/millennium above this one *does* follow our
+    # Unlike noctalia/chaotic above this one *does* follow our
     # nixpkgs: upstream publishes no binary cache, so there is no cache to
     # lose by following, and not following would mean a fourth nixpkgs in
     # the closure for nothing. The cost either way is that moonshine builds
@@ -169,7 +158,6 @@
       noctalia,
       zen-browser,
       chaotic,
-      millennium,
       moonshine,
       nix-citizen,
       claude-code,
@@ -195,7 +183,6 @@
           noctalia
           zen-browser
           chaotic
-          millennium
           moonshine
           nix-citizen
           claude-code
@@ -227,30 +214,13 @@
 
       # What CI actually realizes for a host. Normally that is the host's
       # own system closure, unmodified — the point of the build checks
-      # below. A host importing profiles/gaming.nix is the one exception:
-      # its closure pulls in Millennium, whose Bun dependency derivation
-      # runs a *build* inside a fixed-output derivation, which is the one
-      # thing an FOD cannot promise. Its hash re-rolls on every runner (a
-      # different wrong hash each time, so no re-pin can ever hold), and
-      # nothing repo-side fixes that — see the standing gotcha in CLAUDE.md
-      # and Phase 7 in docs/decisions.md.
-      #
-      # So the check builds that host with stock Steam substituted for the
-      # Millennium-patched one. Every other path in the closure — the niri
-      # stack, proton-cachyos, the controller modules, Home Manager — is
-      # still built for real; only the single package upstream cannot make
-      # reproducible is swapped out. The unsubstituted config is still
-      # *evaluated*, by `nix flake check`'s own pass over
-      # nixosConfigurations, so a change that breaks Millennium's wiring at
-      # eval time still fails here. Drop this the day upstream's FOD stops
-      # being a build (nixpkgs#382086 would also make it moot).
-      #
-      # The same host also skips one protontricks test. Its package is always
-      # rebuilt (programs.steam bakes extraCompatPaths into it, so it is never
-      # in a cache), and 1.15.0 added test_get_runtime_library_paths, which
-      # runs the real steam-run — a bubblewrap sandbox nested inside Nix's.
-      # That passes on a NixOS host and fails on GitHub's Ubuntu runner, so
-      # it is skipped here only; the machine still runs the full suite.
+      # below. A host importing profiles/gaming.nix is the one exception: it
+      # skips a single protontricks test. That package is always rebuilt
+      # (programs.steam bakes extraCompatPaths into it, so it is never in a
+      # cache), and 1.15.0 added test_get_runtime_library_paths, which runs
+      # the real steam-run — a bubblewrap sandbox nested inside Nix's. That
+      # passes on a NixOS host and fails on GitHub's Ubuntu runner, so it is
+      # skipped here only; the machine still runs the full suite.
       ciClosure =
         host:
         (
@@ -260,7 +230,6 @@
                 (
                   { lib, pkgs, ... }:
                   {
-                    programs.steam.package = lib.mkForce pkgs.steam;
                     # makeOverridable, because overridePythonAttrs drops the
                     # .override the steam module calls to add extraCompatPaths.
                     programs.steam.protontricks.package = lib.makeOverridable (

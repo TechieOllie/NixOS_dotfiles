@@ -1,16 +1,11 @@
-# Xbox controller support. Both of these are out-of-tree kernel modules,
-# which is why they're a NixOS-level concern and not something a user-level
-# package could provide: they build against the running kernel, so they're
-# also the one part of the gaming stack that can break on a kernel bump.
+# Xbox controller support. Wired pads need nothing here: the kernel's own
+# xpad driver handles them. xone was dropped on 2026-12-24 — it only adds the
+# Xbox Wireless Adapter dongle and headset audio, neither of which is used,
+# and as an out-of-tree module it broke on Linux 7.4. Enabling it again would
+# also blacklist xpad.
 { config, lib, ... }:
 lib.mkIf config.features.gaming {
-  # Wired controllers and the Xbox Wireless Adapter dongle. The upstream
-  # module handles the firmware extraction that xone otherwise needs done
-  # by hand.
-  hardware.xone.enable = true;
-
-  # Bluetooth-connected controllers (Xbox One S and later). Distinct
-  # hardware path from xone despite the overlapping name — the two coexist
-  # and cover the wireless and dongle cases respectively, so both are on.
+  # Bluetooth-connected controllers (Xbox One S and later). Out-of-tree, so
+  # it builds against the running kernel and can break on a kernel bump.
   hardware.xpadneo.enable = true;
 }

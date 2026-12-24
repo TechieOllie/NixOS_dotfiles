@@ -13,8 +13,8 @@
   ...
 }:
 {
-  # Imported here, in the one module that consumes it, like chaotic and
-  # millennium in steam.nix: only a host that imports this file carries the
+  # Imported here, in the one module that consumes it, like chaotic
+  # in steam.nix: only a host that imports this file carries the
   # flake. The module itself does nothing until programs.rsi-launcher.enable.
   imports = [ nix-citizen.nixosModules.StarCitizen ];
 

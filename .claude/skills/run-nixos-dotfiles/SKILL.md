@@ -19,7 +19,7 @@ Nix itself, multi-user daemon install, with flakes enabled. Nothing else — no
 dependency install step, no separate build tool, no globally installed
 toolchain (`nix develop` provides just/nixfmt/statix/deadnix/nixd/nil/sops/age).
 The flake pulls `nixpkgs`, `home-manager`, `disko`, `sops-nix`,
-`noctalia-greeter`, `noctalia`, `zen-browser`, `chaotic` and `millennium` in as
+`noctalia-greeter`, `noctalia`, `zen-browser` and `chaotic` (among others) in as
 flake inputs, fetched automatically.
 
 **Do not assume Nix is present.** This repo is developed on CachyOS machines
@@ -224,9 +224,9 @@ nothing passes just as green as one that works.
   than failing outright — still correct, just slow. The real fix is
   daemon-level config, not a driver flag: put both substituters in
   `/etc/nix/nix.conf` as shown under Prerequisites (needs root).
-- **chaotic-nyx's cache is load-bearing for the desktop.** `chaotic` and
-  `millennium` reach only hosts importing `profiles/gaming.nix` (today
-  `the-entertaining-nios-desktop` alone). Without `nyx-cache.chaotic.cx`, a
+- **chaotic-nyx's cache is load-bearing for the desktop.** `chaotic`
+  reaches only hosts importing `profiles/gaming.nix`, and its kernel only
+  `the-entertaining-nios-desktop`. Without `nyx-cache.chaotic.cx`, a
   realized build of that host — `build`, or a full `nix flake check` —
   compiles the CachyOS kernel from source. The driver and CI both pass it.
 - **`nix build .../toplevel` never touches real hardware or actually

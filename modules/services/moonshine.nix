@@ -221,7 +221,7 @@ in
   imports = [
     # Imported here, in the one module that consumes it, rather than in
     # lib/mkHost.nix — the same rule modules/programs/steam.nix follows for
-    # chaotic/millennium and modules/desktop/noctalia.nix for noctalia. A
+    # chaotic and modules/desktop/noctalia.nix for noctalia. A
     # host that never sets features.moonshine doesn't carry the flake.
     moonshine.nixosModules.moonshine
   ];
