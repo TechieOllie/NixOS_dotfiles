@@ -135,7 +135,9 @@
 "Mod+Ctrl+underscore" = "column-move-to-workspace 8"
 "Mod+Ctrl+ccedilla" = "column-move-to-workspace 9"
 "Mod+Tab" = { action = "workspace-focus-last", repeat = false }
-"Mod+O" = { action = "overview-toggle", repeat = false }
+# The window spread (every open window, plus a strip of workspaces) rather
+# than the plain workspace overview.
+"Mod+O" = { action = "overview-toggle spread", repeat = false }
 
 # ── Scratchpads ───────────────────────────────────────────────────────────
 # See cfg/scratchpad.toml. The first press launches the app if it isn't

@@ -53,6 +53,9 @@ default_floating_size = { width = 0.6, height = 0.7 }
 name = "discord"
 spawn_when_empty = "vesktop"
 proportional_size = true
+# Apps opened while Discord is showing (a link, the launcher) go to the
+# workspace instead of into the scratchpad. Needs Umbriel 1.1.
+capture_launches = false
 
 [[window_rule]]
 match.app_id = "^vesktop$"
