@@ -6222,7 +6222,9 @@ nothing can wake it into a dying state and the image waits for the charger.
 UPower reads `UPower.conf` only at start and a switch doesn't restart it, so
 the new action took effect only after `sudo systemctl restart upower`. Check
 it live with `busctl call org.freedesktop.UPower /org/freedesktop/UPower
-org.freedesktop.UPower GetCriticalAction`. **Not yet verified live:** a
+org.freedesktop.UPower GetCriticalAction`. The action then moved from 2% to 5%
+(critical warning 10%, since UPower ignores levels that aren't low > critical
+> action): 2% is about two minutes at a gaming load. **Not yet verified live:** a
 critical-battery hibernate that resumes the session after charging.
 
 The charge limit stays in the EC (`framework_tool --charge-limit 80` or the

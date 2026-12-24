@@ -135,14 +135,23 @@
     HibernateOnACPower = false;
   };
 
-  # At the critical battery level (UPower's PercentageAction, 2%), hibernate
-  # rather than NixOS's default of HybridSleep. A hybrid sleep stays in
+  # At the critical battery level, hibernate rather than NixOS's default of
+  # HybridSleep. A hybrid sleep stays in
   # suspend, and the EC's battery events wake it as the charge runs out: it
   # then resumes from RAM, discards the image, and dies with the session open
   # (2026-12-24: hybrid-sleep at 2%, woke unprompted 2.5 min later, power lost
   # a minute after). A hibernated machine is off, so nothing can wake it and
   # the image survives until it is plugged in.
-  services.upower.criticalPowerAction = "Hibernate";
+  #
+  # It acts at 5% rather than UPower's 2%, which is about two minutes at a
+  # gaming load against a ~25 s image write. UPower ignores the configured
+  # levels unless low > critical > action, so the critical warning moves up
+  # to 10% with it.
+  services.upower = {
+    criticalPowerAction = "Hibernate";
+    percentageCritical = 10;
+    percentageAction = 5;
+  };
 
   # Without this, the 2 h hibernate only happens by luck. When the suspend
   # wakes, systemd-sleep checks its timerfd at once, with no grace period, and
