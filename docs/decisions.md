@@ -6264,8 +6264,9 @@ template `moonshine@ol.service`, so logs are `journalctl -u moonshine@ol`. It
 also dropped inputtino and creates the virtual gamepads itself, and runs a
 PipeWire per session: recheck a stream's pad and sound after switching.
 
-**Not yet verified live** on either machine: everything above is built, not
-booted.
+**Verified live on theseus** the same day (see the host verification log). The
+desktop is built, not booted: kernel 7.4, Moonshine 0.23 and a streamed pad
+remain to check there.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
@@ -6451,3 +6452,8 @@ state. Where a fuller write-up exists, the entry points at it.
   Both toggle from Noctalia's network panel. Same day, systemd-resolved:
   no DNS over Wi-Fi with the tunnel up, tailnet and home names resolve. See
   "Two VPNs on theseus (2026-12-16)".
+- 2026-12-24: the input bump, on kernel 7.3.9: TPM unlock without a prompt,
+  suspend, hibernate, Steam with nixpkgs' Millennium 3.7.0, Neovim 0.13 with
+  the operator's plugins, and a wired Xbox pad on the in-tree `xpad` now that
+  xone is gone. See "Input bump: kernel 7.4, Millennium from nixpkgs
+  (2026-12-24)".
