@@ -28,7 +28,7 @@ restating it.
 
 `gaming.nix` is the first actual role profile, added in Phase 7 for the
 desktop: it pulls in
-`modules/programs/steam.nix` and `modules/hardware/controllers.nix`, and sets
+`modules/programs/steam.nix` and `modules/hardware/ntsync.nix`, and sets
 `features.gaming = lib.mkDefault true`. Note what it deliberately does *not*
 contain — the desktop's CachyOS kernel and `lact` GPU control sit in that
 host's own `default.nix`, since they describe one machine's hardware rather

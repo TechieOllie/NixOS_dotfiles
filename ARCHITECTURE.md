@@ -258,7 +258,7 @@ Declining to mention base is not restating it. The failure mode of forgetting
 `base.nix` on a new host is a loud eval failure, not a silent one.
 
 `gaming.nix` (Phase 7) is the first real role profile: it adds
-`modules/programs/steam.nix` and `modules/hardware/controllers.nix`, and sets
+`modules/programs/steam.nix` and `modules/hardware/ntsync.nix`, and sets
 `features.gaming = lib.mkDefault true`. Only the desktop imports it.
 Note what it deliberately excludes — that host's CachyOS kernel and its
 `lact` GPU control live in the host's own `default.nix`, because they
@@ -283,7 +283,7 @@ additionally imports its `modules/desktop/*` set by hand.
 {
   imports = [
     ../modules/programs/steam.nix
-    ../modules/hardware/controllers.nix
+    ../modules/hardware/ntsync.nix
   ];
 
   features.gaming = lib.mkDefault true;
@@ -352,7 +352,7 @@ modules/
                            # firewall half, with the session half in home/kdeconnect.nix
 
     hardware/          # classes of hardware a machine may or may not have
-        controllers.nix    # xpadneo, config.features.gaming
+        ntsync.nix         # /dev/ntsync for Proton, config.features.gaming
 
     programs/          # system-level program modules
         steam.nix          # Steam/Millennium/proton-cachyos, config.features.gaming
@@ -378,7 +378,7 @@ umu-launcher, the only other pieces, are user-level and live in
 `home/heroic.nix`.
 
 **Note that `features.gaming` gates four modules across two directories**
-(`programs/steam.nix`, `hardware/controllers.nix`, `home/heroic.nix`,
+(`programs/steam.nix`, `hardware/ntsync.nix`, `home/heroic.nix`,
 `home/prismlauncher.nix`), exactly
 as `features.desktop` gates the shared half of `modules/desktop/`. One flag per *capability*,
 not one flag per file — a module owning one responsibility does not imply a
@@ -780,7 +780,7 @@ Obsidian.
 ## Gaming
 
 Steam (patched by Millennium), proton-cachyos, Heroic, umu-launcher,
-protontricks, the Bluetooth Xbox controller driver (xpadneo). Desktop host only.
+protontricks. Desktop host only.
 
 Gamescope, MangoHud and Gamemode were in earlier versions of this list and
 were **deliberately dropped** in Phase 7 in favour of a minimal stack — as
@@ -918,7 +918,7 @@ and the exact packages/options verified.
 
 - Docker, Tailscale, printing: `modules/services/{docker,tailscale,printing}.nix`, gated on `features.docker`/`features.tailscale`/`features.printing`, enabled on the laptop and desktop. The VM deliberately runs none of them.
 - Moonshine (added after the phase, same shape): `modules/services/moonshine.nix`, gated on `features.moonshine`, desktop only. A headless Moonlight-compatible streaming server whose "apps" are a full desktop (a nested Umbriel; niri until 2026-10-20), Steam Big Picture, Heroic in console mode and a remote poweroff, each in its own isolated compositor. The two launcher entries are additionally gated on `features.gaming`, which is the flag that installs them. The module is thin because upstream's `nixosModules.moonshine` already does lingering, `uinput`/`uhid`, udev, the moonshine-wsi Vulkan layer and the system unit. Reachable over the tailnet only — `openFirewall` is deliberately `false`, since `modules/services/tailscale.nix` already trusts `tailscale0`. Config is NixOS-side (`services.moonshine.settings`) with no `home/` counterpart, deliberately. Full reasoning in `docs/decisions.md`.
-- Gaming: `profiles/gaming.nix` + `modules/programs/steam.nix` + `modules/hardware/controllers.nix` + `home/heroic.nix`, all gated on `features.gaming`, desktop only. Steam is Millennium-patched, Proton is CachyOS's fork, and the desktop additionally pins `boot.kernelPackages = pkgs.linuxPackages_cachyos` and enables `services.lact` in its own `default.nix`.
+- Gaming: `profiles/gaming.nix` + `modules/programs/steam.nix` + `modules/hardware/ntsync.nix` + `home/heroic.nix`, all gated on `features.gaming`, desktop only. Steam is Millennium-patched, Proton is CachyOS's fork, and the desktop additionally pins `boot.kernelPackages = pkgs.linuxPackages_cachyos` and enables `services.lact` in its own `default.nix`.
 - Btrfs snapshots (snapper) — landed early, ahead of the rest of this phase: `modules/services/snapper.nix` and the `features.snapshots` toggle, enabled on the laptop and desktop hosts. See **Filesystem Choice and Snapshots** above; the subvolume layout itself is decided per-host at install time (in that host's `disko.nix`).
 
 Each of `docker`, `steam`, and `gamemode` had been declared as a `features.*` flag

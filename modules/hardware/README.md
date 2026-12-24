@@ -1,7 +1,8 @@
 # modules/hardware/
 
 **Phase:** 7 (Extra Features). New directory, introduced with
-`controllers.nix`.
+`controllers.nix` (Xbox controller drivers, removed 2026-12-24: wired pads use
+the kernel's own `xpad`).
 
 Modules for *classes* of hardware a machine may or may not have — always
 gated on a feature flag, never on a hostname. Hardware that is specific to
@@ -9,12 +10,6 @@ one machine does **not** belong here: the VM's `spice-vdagentd`, the
 desktop's CachyOS kernel and its `lact` GPU control all live directly in
 that host's own `default.nix`, because they describe one particular machine
 rather than a capability another host could opt into.
-
-`controllers.nix` (`config.features.gaming`): the
-out-of-tree `xpadneo` kernel module for Bluetooth Xbox controllers (wired
-ones use the kernel's own `xpad`). Being an out-of-tree module is exactly why
-it's here and not in `home/` — it builds against the running kernel, and is
-the part of the gaming stack most likely to break on a kernel bump.
 
 `ntsync.nix` (`config.features.gaming`) loads the in-tree `ntsync` kernel
 module, which Proton uses for Windows synchronisation primitives when

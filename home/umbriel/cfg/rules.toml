@@ -51,11 +51,10 @@ default_position = { x = 32, y = 32, anchor = "bottom_right" }
 
 # ── Games ─────────────────────────────────────────────────────────────────
 # Two ways to recognise one. `steam_app_<id>` is the window class Proton
-# gives every game, Heroic's included (umu passes them SteamAppId 0) — the
-# same test home/gpu-screen-recorder.nix uses. content_type "game" catches
-# anything that declares itself a game over the content-type protocol,
-# whatever launched it; few X11 games do, so it is the second net, not the
-# first.
+# gives every game, Heroic's included (umu passes them SteamAppId 0).
+# content_type "game" catches anything that declares itself a game over the
+# content-type protocol, whatever launched it; few X11 games do, so it is the
+# second net, not the first.
 #
 # confine_pointer keeps the pointer inside the game while it has focus, for
 # games that drop their pointer lock in menus — a touchpad swipe otherwise

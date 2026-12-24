@@ -62,7 +62,6 @@ Installed 2026-10-19. Left to do, in order:
   - hibernate and resume through the TPM unlock
   - Steam (Millennium) under Umbriel's Xwayland, once `~/.steam/steam` was
     repaired by hand — see `modules/programs/steam.nix`
-  - the replay buffer: `Alt+F10` saves to `~/Videos/Replays`
   - a Proton game, through Steam
   - the docked lid hooks (`[events]` in `home/umbriel/cfg/layout.toml`):
     on the dock, opening the lid brings eDP-1 back and shutting it takes
@@ -80,10 +79,7 @@ Installed 2026-10-19. Left to do, in order:
     --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks`
 
   Still untested:
-  - `replay-auto` turning the buffer on by itself when a game opens (it
-    logs nothing either way: `pgrep gpu-screen-rec` while the game runs,
-    without having pressed the toggle), and the pointer staying inside the
-    game (`confine_pointer`)
+  - the pointer staying inside a game (`confine_pointer`)
   - the touchscreen staying on the laptop panel with an external monitor
     connected
 - [x] Backups to the NAS (`features.backup`, `modules/services/backup.nix`),

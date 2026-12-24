@@ -153,10 +153,6 @@ binds {
     // opens its annotation editor after the region is picked.
     Mod+Shift+S                         { spawn "noctalia" "msg" "screenshot-region"; }
     Mod+Shift+C                         { spawn "noctalia" "msg" "color-pick"; }
-    // Replay buffer (home/gpu-screen-recorder.nix), on ShadowPlay's own keys.
-    // Only the gaming host has `replay`; elsewhere these spawn nothing.
-    Alt+Shift+F10                       hotkey-overlay-title="Replay Buffer: start/stop" { spawn "replay" "toggle"; }
-    Alt+F10                             hotkey-overlay-title="Replay Buffer: save last minute" { spawn "replay" "save"; }
 
     // ─── Display ───
     Mod+P                               { spawn-sh "noctalia msg panel-toggle elijaharch/wl-screen-mirror:controls"; }

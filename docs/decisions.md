@@ -6257,7 +6257,14 @@ Rather than pin 0.6.0 it was dropped: it is only needed for the Xbox Wireless
 Adapter and for headset audio, and neither is used. Wired pads go back to the
 in-tree `xpad`, which xone's NixOS module blacklisted. That also removes
 `xpad-noone`, its `.ko.cer` workaround and the unfree dongle firmware.
-`xpadneo` stays for Bluetooth. Recheck a wired pad in a game and in a stream.
+
+**xpadneo and the replay buffer went the same day.** Bluetooth pads are rarely
+used, and the kernel's own HID drivers still give one basic support; an open
+nixpkgs PR (#606673) also reports xpadneo getting in the way of virtual
+gamepads on a streaming host. That left `modules/hardware/controllers.nix`
+empty, so it is gone. GPU Screen Recorder (`replay`, `replay-auto`, the
+`Alt+F10` binds, the `gsr-kms-server` wrapper) was never used by the operator.
+OBS stays for recording.
 
 **Moonshine 0.23 renamed its unit** from `moonshine.service` to the packaged
 template `moonshine@ol.service`, so logs are `journalctl -u moonshine@ol`. It

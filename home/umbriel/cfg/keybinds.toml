@@ -147,11 +147,6 @@
 # Mod+D was niri's "spawn vesktop"; here it summons the one already running.
 "Mod+D" = { action = "scratchpad-toggle discord", repeat = false }
 
-# ── Replay buffer ─────────────────────────────────────────────────────────
-# home/gpu-screen-recorder.nix: the same two keys as on niri.
-"Alt+Shift+F10" = { action = "spawn replay toggle", repeat = false }
-"Alt+F10" = { action = "spawn replay save", repeat = false }
-
 # ── Session ───────────────────────────────────────────────────────────────
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 # Confirms on screen first, like niri's quit.

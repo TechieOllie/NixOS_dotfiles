@@ -29,9 +29,6 @@ Three files in `~/.config/umbriel/` don't come from here:
 - **Game rules** (`cfg/rules.toml`): pointer confinement and adaptive sync
   for Proton games and for any window that declares itself a game.
 - **The cursor hides while typing** (`cfg/misc.toml`).
-- **The replay buffer** works here too (`Alt+F10`, `Alt+Shift+F10`).
-  `home/gpu-screen-recorder.nix` reads `umbriel subscribe windows` instead
-  of niri's event stream.
 
 ## AZERTY and keybinds
 
