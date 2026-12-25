@@ -22,9 +22,10 @@ The flake pulls `nixpkgs`, `home-manager`, `disko`, `sops-nix`,
 `noctalia-greeter`, `noctalia`, `zen-browser` and `chaotic` (among others) in as
 flake inputs, fetched automatically.
 
-**Do not assume Nix is present.** This repo is developed on CachyOS machines
-that are *not* NixOS, so Nix is an ordinary package that may or may not be
-installed on whichever machine you're on. Check before doing anything else:
+**Check that Nix is present.** The operator's own machines run NixOS, where
+it always is and the caches below come from the host's config: skip the rest
+of this section there. On any other machine Nix is an ordinary package that
+may not be installed:
 
 ```bash
 command -v nix || echo "Nix is not installed — see below"
@@ -59,7 +60,7 @@ needs no root at all — write `~/.config/nix/nix.conf`:
 experimental-features = nix-command flakes
 ```
 
-The two third-party binary caches do need root, because `trusted-users` is
+The third-party binary caches do need root, because `trusted-users` is
 `root` alone by default (`nix config show | grep trusted-users`) and the
 daemon discards substituters supplied by anyone else. In `/etc/nix/nix.conf`:
 
@@ -70,12 +71,12 @@ extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBR
 
 Those lines are not optional-in-practice: a NixOS host running this flake gets
 them from its own config (`modules/desktop/noctalia.nix`, chaotic's own NixOS
-module), but a plain CachyOS dev box has no such config. Without them, Nix
+module), but a machine that isn't NixOS has no such config. Without them, Nix
 silently falls back to building a native Wayland/OpenGL shell — and, for the
 gaming desktop, a kernel — from source. Setting them at the daemon level is
 the real fix; the `--extra-substituters` flags the driver passes are ignored
 for non-trusted users (see Gotchas). `.github/workflows/check.yml` configures
-exactly these same two lines for CI, for exactly this reason.
+these two for CI for the same reason, plus Umbriel's and nix-citizen's caches.
 
 ## Run (agent path)
 
@@ -108,7 +109,7 @@ Hosts table has each one's state. The default is `the-entertaining-nios-vm`,
 the disposable verification host.
 
 **Realized builds (`build`, `iso`) are opt-in, not part of `all`.** `driver.sh
-build <host>` (verified for the VM and laptop — each realizes a full
+build <host>` (realizes a full
 `nixos-system-<host>-*` closure, symlinked to `./result-<host>`) and
 `driver.sh iso` (verified — realizes the installer ISO, symlinked to
 `./result-iso`) both work, but neither runs as part of `all`: a system
@@ -149,8 +150,8 @@ closure build or a throwaway nested VM.
 ## Run (human path)
 
 The same commands, via the repo's `justfile` (Phase 8) — `just` alone lists
-every recipe. `nix develop` puts `just` on PATH; there is no `.envrc`, so
-direnv does not enter the dev shell for you.
+every recipe. `nix develop` puts `just` on PATH; so does direnv on `cd`, through
+the repo's `.envrc` (`use flake`), once `direnv allow` has been run in the clone.
 
 ```bash
 just check-fast   # nix flake check --no-build — what driver.sh check runs
@@ -162,8 +163,9 @@ just fmt          # nix fmt
 ```
 
 Note the gap between `just check-fast` and `just check`: plain `nix flake
-check` builds `build-<host>` closures for every host as checks, so it is
-genuinely expensive, while `--no-build` is lints + evaluation only. CI runs
+check` builds the lint checks and a `build-<host>` closure for every host, so
+it is genuinely expensive, while `--no-build` is evaluation only — no lints
+(see above). CI runs
 the full one. Run the full one yourself after any `nix flake update`, since
 `--no-build` never fetches and so cannot see a rotted input source.
 
@@ -196,12 +198,9 @@ nothing passes just as green as one that works.
 
 ## Gotchas
 
-- **`nix: command not found` is a real possibility, not a broken shell.**
-  The machines this repo is developed on run CachyOS, not NixOS — Nix is
-  just a package there, and at least one of them does not have it. Check
-  `command -v nix` before concluding a driver failure means the config is
-  wrong, and see Prerequisites. Nothing in this skill can run without it,
-  and installing it needs root.
+- **`nix: command not found` means this machine isn't NixOS**, not that the
+  config is wrong. Nix is just a package there; see Prerequisites. Nothing in
+  this skill can run without it, and installing it needs root.
 - **`error: opening file "/nix/store": No such file or directory` means Nix
   is installed but never initialized**, not that the repo is broken. Arch's
   package creates `/nix/var` only; the store and DB come from `sudo

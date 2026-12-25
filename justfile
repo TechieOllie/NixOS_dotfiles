@@ -55,7 +55,7 @@ update-claude-code:
 check:
     nix flake check
 
-# The fast subset of `check`: lints and evaluation only, no closure builds.
+# The fast subset of `check`: evaluation only, no lints and no closure builds.
 check-fast:
     nix flake check --no-build
 
