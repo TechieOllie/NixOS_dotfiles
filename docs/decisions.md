@@ -6271,9 +6271,8 @@ template `moonshine@ol.service`, so logs are `journalctl -u moonshine@ol`. It
 also dropped inputtino and creates the virtual gamepads itself, and runs a
 PipeWire per session: recheck a stream's pad and sound after switching.
 
-**Verified live on theseus** the same day (see the host verification log). The
-desktop is built, not booted: kernel 7.4, Moonshine 0.23 and a streamed pad
-remain to check there.
+**Verified live on theseus** the same day and, reboot included, on the
+desktop that night: see the host verification log.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
@@ -6464,3 +6463,13 @@ state. Where a fuller write-up exists, the entry points at it.
   the operator's plugins, and a wired Xbox pad on the in-tree `xpad` now that
   xone is gone. See "Input bump: kernel 7.4, Millennium from nixpkgs
   (2026-12-24)".
+- 2026-12-24/25, the desktop, all remotely: the same bump on kernel 7.4.0.
+  Wired network on `r8168` at 1 Gb/s, Wake-on-LAN from a full power-off,
+  Moonshine 0.23 streaming Steam (Millennium 3.7.0), and a streamed
+  controller. The Umbriel "Desktop" entry with Noctalia was checked after the
+  switch but before the reboot, so still on 7.3.6. Moonshine's virtual pad is a
+  Bluetooth Xbox pad over uhid (`045E:0B20`), so the kernel's HID drivers
+  handle it now that xpadneo is gone. Moonshine's first start at boot fails its
+  health check because `amdgpu` isn't up yet, and the 5 s restart succeeds;
+  every boot checked since 2026-12-18 does this. Not checked: a local login, a
+  wired pad, and DP-1 (that monitor was unplugged).
