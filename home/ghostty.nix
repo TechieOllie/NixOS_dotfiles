@@ -41,6 +41,34 @@ lib.mkIf osConfig.features.workstation {
       theme = "noctalia";
       "background-opacity" = opacity;
       "shell-integration-features" = "ssh-env,ssh-terminfo";
+
+      # Only what Ghostty's defaults lack; `ghostty +list-keybinds` shows the
+      # merged set. The defaults kept as they are: Ctrl+Shift+O/E split
+      # right/down, Ctrl+Alt+arrows focus, Ctrl+Shift+Enter zoom.
+      keybind = [
+        # Focus with hjkl too, as in Umbriel's binds.
+        "ctrl+alt+h=goto_split:left"
+        "ctrl+alt+j=goto_split:down"
+        "ctrl+alt+k=goto_split:up"
+        "ctrl+alt+l=goto_split:right"
+
+        # The default resize binds are Super+Ctrl+Shift+arrows, which the
+        # compositor takes first (column-move-to-output). J replaces a
+        # default that opens the screen's contents as a file.
+        "ctrl+alt+shift+arrow_left=resize_split:left,40"
+        "ctrl+alt+shift+arrow_down=resize_split:down,40"
+        "ctrl+alt+shift+arrow_up=resize_split:up,40"
+        "ctrl+alt+shift+arrow_right=resize_split:right,40"
+        "ctrl+alt+shift+h=resize_split:left,40"
+        "ctrl+alt+shift+j=resize_split:down,40"
+        "ctrl+alt+shift+k=resize_split:up,40"
+        "ctrl+alt+shift+l=resize_split:right,40"
+        "ctrl+alt+e=equalize_splits"
+
+        # The default closes the whole tab, splits included. This closes the
+        # focused split, and the tab once it is the last one.
+        "ctrl+shift+w=close_surface"
+      ];
     };
   };
 
