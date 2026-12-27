@@ -9,13 +9,15 @@ show_cheatsheet = false
 # to the same binds as the local one.
 mod_key = "Super"
 
-# Blur is OFF on niri at the operator's request (see the banner in
-# home/niri/cfg/rules.kdl), and with home/transparency.nix at 1.0 there is no
-# client-side alpha for it to show through anyway. Umbriel enables it by
-# default, so it is switched off explicitly to match. Turning it back on:
-# delete this, then follow the niri banner's steps for the Noctalia half.
+# Umbriel's defaults, stated. One setting for every surface, so blur looks the
+# same everywhere; how much of it shows is home/transparency.nix. optimized
+# shares one cached blur of the wallpaper; the surfaces that open over windows
+# opt out of it in rules.toml.
 [appearance.blur]
-enabled = false
+enabled = true
+optimized = true
+passes = 2
+radius = 5
 
 [input.cursor]
 theme = "Bibata-Modern-Classic"

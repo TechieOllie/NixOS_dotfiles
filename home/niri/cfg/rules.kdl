@@ -17,7 +17,7 @@
     // findings below took months to establish and are the reason the setup
     // works at all when it *is* on. Re-enabling is uncommenting these three
     // blocks plus, in home/noctalia.nix, shell.panel.transparency_mode =
-    // "glass" and a home/transparency.nix value below 1.0 — the compositor
+    // "glass" and a home/transparency.nix value below 1.0 for niri — the compositor
     // half alone does nothing without client-side alpha, which is precisely
     // what the note below explains.
     // ─────────────────────────────────────────────────────────────────────

@@ -21,6 +21,8 @@
   ...
 }:
 let
+  opacity = import ./transparency.nix osConfig;
+
   # Every type Luciole's own desktop entry declares except inode/directory,
   # read from its source rather than guessed, so a default can't name a type
   # it won't take. It browses them as folders (browse_archives, default on);
@@ -59,6 +61,10 @@ in
       # date under each icon. Nautilus' "detailed" date is Luciole's
       # default "iso". show-create-link has no counterpart.
       settings.browser = {
+        # Its own background only, so text and icons stay opaque. The blur
+        # behind it is a window rule (home/umbriel/cfg/rules.toml).
+        background_opacity = opacity;
+
         view_mode = "grid";
         show_hidden = true;
         show_permanent_deletion = true;

@@ -6,8 +6,10 @@
 # niri-only rules with nothing to port: `draw-border-with-background false`
 # (niri paints a solid backing behind windows; Umbriel does not) and the
 # noctalia-wallpaper `place-within-backdrop` layer-rule (Umbriel's overview
-# shows the wallpaper itself, overview.workspace_wallpaper). Blur is off
-# here as it is on niri — see misc.toml.
+# shows the wallpaper itself, overview.workspace_wallpaper).
+#
+# The opacity rule for Zen and the Electron apps is not here either: it is in
+# style.toml too, because its value comes from home/transparency.nix.
 
 # Noctalia v5's own settings window, floating rather than tiled.
 [[window_rule]]
@@ -21,6 +23,19 @@ default_floating_size_px = { width = 1080, height = 920 }
 match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
 default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
+
+# Luciole draws its own translucent background but never asks for blur.
+# Ghostty and Noctalia do, so they need no rule.
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.luciole(-chooser)?$"
+blur = true
+
+# These open over windows, so blur what is really behind them instead of the
+# cached wallpaper. The bar only ever covers the wallpaper.
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_optimized = false
 
 # niri's open-maximized: a full-width column, gaps kept. See
 # docs/decisions.md for why these three open that way.

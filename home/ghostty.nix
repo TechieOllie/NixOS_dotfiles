@@ -29,7 +29,7 @@
   ...
 }:
 let
-  opacity = import ./transparency.nix;
+  opacity = import ./transparency.nix osConfig;
 in
 lib.mkIf osConfig.features.workstation {
   programs.ghostty = {
@@ -40,6 +40,10 @@ lib.mkIf osConfig.features.workstation {
       "font-family" = "JetBrainsMono Nerd Font";
       theme = "noctalia";
       "background-opacity" = opacity;
+      # Ask the compositor for blur (ext-background-effect-v1). Not left to a
+      # window rule: a GTK 4 client can send an empty blur region, and that
+      # overrides the rule.
+      "background-blur" = opacity < 1.0;
       "shell-integration-features" = "ssh-env,ssh-terminfo";
 
       # Only what Ghostty's defaults lack; `ghostty +list-keybinds` shows the

@@ -6274,6 +6274,25 @@ PipeWire per session: recheck a stream's pad and sound after switching.
 **Verified live on theseus** the same day and, reboot included, on the
 desktop that night: see the host verification log.
 
+## Blur on Umbriel (2026-12-27)
+
+Blur is back on for theseus and the desktop, on the operator's condition that
+it looks similar on apps with real transparency and on apps the compositor
+fades. niri could not do the second kind at all. Umbriel can: its
+`surface_blur.cpp` adds the blur node for any window whose rule opacity is
+below 1, without attenuating the blur.
+
+The see-through amount decides whether two windows match, so both kinds share
+one value, `home/transparency.nix`, at 0.93 rather than the old 0.80, because
+a rule fades text and images too. It is now a function of `osConfig`, 1.0 on
+niri. Zen's own transparency prefs stay off on Umbriel, or it would be faded
+twice. Noctalia's panels have only fixed steps (0.80 or 0.55) and use 0.80.
+
+Measured in an isolated headless Umbriel 1.1.0 over a black and white striped
+wallpaper: Ghostty with its own alpha spanned grey levels 32-42, an opaque foot
+under the rule 30-42, and both 30-48 with blur off. Not checked: the real apps
+after a switch, HDR on the desktop's DP-1, and battery use on theseus.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

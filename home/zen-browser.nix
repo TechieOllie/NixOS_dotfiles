@@ -99,7 +99,7 @@
   ...
 }:
 let
-  opacity = import ./transparency.nix;
+  opacity = import ./transparency.nix osConfig;
 
   # Every transparency-related pref below is derived from the shared value
   # rather than hardcoded, so turning transparency off (opacity = 1.0) flips
@@ -108,7 +108,10 @@ let
   # (Noctalia's "zen-browser" community template still colors it), instead of
   # the opaque-black backplate that `zen_bg_color_enabled` would otherwise
   # force at #000000FF.
-  transparent = opacity < 1.0;
+  #
+  # Off on Umbriel hosts, whose opacity rule already fades Zen's whole
+  # window: a transparent backplate on top would fade it twice.
+  transparent = opacity < 1.0 && !osConfig.features.umbriel;
 
   # Every pref below is seeded, never locked: Status = "default" sets the
   # starting value and then leaves it an ordinary user-editable pref, so the
