@@ -6301,6 +6301,15 @@ theseus after a switch: the operator is happy with the level on the real apps,
 with the bar at 0.80 too, and Zen's videos and picture-in-picture stay opaque.
 Not checked: HDR on the desktop's DP-1, and battery use on theseus.
 
+Zen left the opacity rule the same evening, because it faded web pages. Now
+only its interface is translucent (`home/zen-browser.nix`): Zen's
+`zen.widget.linux.transparency`, plus a CSS override that clears the solid
+backgrounds Noctalia's theme paints (`#navigator-toolbox`, `#titlebar`,
+`#TabsToolbar` and others) and leaves the tint on one layer.
+`browser.tabs.allow_transparent_browser` stays off, which is what keeps pages
+solid. Tested on Zen 1.28b in the same headless setup: the page an exact flat
+colour, the sidebar and toolbar spanning 10 grey levels, as Ghostty did.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

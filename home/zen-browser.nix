@@ -93,6 +93,7 @@
 # user-editable pref afterward, so Transparent Zen's own settings panel
 # still works normally for live tweaking.
 {
+  config,
   lib,
   osConfig,
   zen-browser,
@@ -109,9 +110,18 @@ let
   # the opaque-black backplate that `zen_bg_color_enabled` would otherwise
   # force at #000000FF.
   #
-  # Off on Umbriel hosts, whose opacity rule already fades Zen's whole
-  # window: a transparent backplate on top would fade it twice.
+  # Off on Umbriel hosts, where only the interface is translucent
+  # (interfaceBlur below): these prefs would make web pages see-through too.
   transparent = opacity < 1.0 && !osConfig.features.umbriel;
+
+  # Umbriel hosts: translucent sidebar and toolbar, solid web pages. Zen's
+  # zen.widget.linux.transparency makes the window itself see-through, and
+  # the CSS below, loaded after Noctalia's theme, stops that theme painting
+  # over it. The blur is a window rule in umbriel/style.toml
+  # (home/noctalia.nix). Written against Zen 1.28b: if an update brings back
+  # a solid sidebar or toolbar, look here first.
+  interfaceBlur = opacity < 1.0 && osConfig.features.umbriel;
+  interfaceCss = "${config.xdg.configHome}/zen/interface-blur.css";
 
   # Every pref below is seeded, never locked: Status = "default" sets the
   # starting value and then leaves it an ordinary user-editable pref, so the
@@ -126,6 +136,55 @@ in
   imports = [ zen-browser.homeModules.beta ];
 
   config = lib.mkIf osConfig.features.desktop {
+    # --base is Noctalia's palette, so this follows the wallpaper without
+    # being a template. One layer carries the tint and the rest are clear, or
+    # they would stack up to nearly opaque. .zen-toolbar-background is what
+    # Zen draws behind a bar floating over the page (compact mode): solid,
+    # because nothing blurs one part of a window behind another.
+    xdg.configFile."zen/interface-blur.css" = lib.mkIf interfaceBlur {
+      text = ''
+        :root #zen-browser-background {
+          --zen-main-browser-background: color-mix(in srgb, var(--base) ${
+            toString (builtins.floor (opacity * 100 + 0.5))
+          }%, transparent) !important;
+          --zen-main-browser-background-old: var(--zen-main-browser-background) !important;
+        }
+        :root .zen-toolbar-background {
+          --zen-main-browser-background-toolbar: var(--base) !important;
+          --zen-main-browser-background-toolbar-old: var(--base) !important;
+        }
+        :root :is(#navigator-toolbox, #titlebar, #TabsToolbar, #zen-tabbox-wrapper, #zen-sidebar-splitter, #zen-appcontent-navbar-container) {
+          background-color: transparent !important;
+        }
+      '';
+    };
+
+    # Hooks the two into every existing profile, the way Noctalia's own
+    # zen-browser apply.sh does; that script keeps lines it doesn't own. In
+    # user.js because the policies below can't set zen.* prefs. Both lines
+    # are removed first, so turning this off cleans up. A new profile gets
+    # them at the next switch, and Zen reads both only when it starts.
+    home.activation.zenInterfaceBlur = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      for prefs in "${config.xdg.configHome}"/zen/*/prefs.js; do
+        [ -f "$prefs" ] || continue
+        profile="$(dirname "$prefs")"
+        chrome="$profile/chrome/userChrome.css"
+        userjs="$profile/user.js"
+        run mkdir -p "$profile/chrome"
+        run touch "$chrome" "$userjs"
+        run sed -i '/zen\/interface-blur\.css/d' "$chrome"
+        run sed -i '/zen\.widget\.linux\.transparency/d' "$userjs"
+        ${lib.optionalString interfaceBlur ''
+          # An @import only counts before any other rule, so it goes on top.
+          # Noctalia's line then ends up below it until its next theme pass;
+          # the selectors above win by specificity either way.
+          run sed -i '1{h;s|.*|@import "${interfaceCss}";|;G}' "$chrome"
+          [ -s "$chrome" ] || run tee "$chrome" <<<'@import "${interfaceCss}";' >/dev/null
+          run tee -a "$userjs" <<<'user_pref("zen.widget.linux.transparency", true);' >/dev/null
+        ''}
+      done
+    '';
+
     programs.zen-browser = {
       enable = true;
       setAsDefaultBrowser = true;
