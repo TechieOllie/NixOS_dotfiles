@@ -336,7 +336,12 @@ in
         # "noctalia-bar-default"), so this overrides that one bar's
         # opacity rather than defining a second one.
         bar.default = {
-          background_opacity = opacity;
+          # Not the shared opacity: panels attached to the bar (control
+          # center, wallpaper, session) take the bar's value, not
+          # panel.transparency_mode's. This is "soft"'s 0.80, so they match
+          # the floating ones; at 0.93 the control center looked unblurred.
+          # Its cards stay nearly solid either way.
+          background_opacity = if opacity < 1.0 then 0.80 else 1.0;
 
           # The bar is the one Noctalia surface that takes a real pixel
           # radius, so it's where style.radius can be matched exactly against
@@ -556,7 +561,7 @@ in
         # images before this was set.
         notification.history_retention_hours = 12;
 
-        # The shared opacity, as on the bar.
+        # The shared opacity.
         notification.background_opacity = opacity;
         osd.background_opacity = opacity;
 

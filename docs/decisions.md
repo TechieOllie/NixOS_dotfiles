@@ -6286,12 +6286,20 @@ The see-through amount decides whether two windows match, so both kinds share
 one value, `home/transparency.nix`, at 0.93 rather than the old 0.80, because
 a rule fades text and images too. It is now a function of `osConfig`, 1.0 on
 niri. Zen's own transparency prefs stay off on Umbriel, or it would be faded
-twice. Noctalia's panels have only fixed steps (0.80 or 0.55) and use 0.80.
+twice. Noctalia's floating panels have only fixed steps (0.80 or 0.55) and use 0.80.
+
+Attached panels ignore that setting and inherit the bar's opacity
+(`panel_manager.cpp`, `inheritsBarBackgroundOpacity`). With the bar at 0.93 the
+control center looked unblurred on theseus while the launcher looked right, so
+the bar is 0.80 too. The control center's cards are drawn on top at 0.88 and
+stay nearly solid; only "glass" thins them, at the cost of a 0.55 launcher.
 
 Measured in an isolated headless Umbriel 1.1.0 over a black and white striped
 wallpaper: Ghostty with its own alpha spanned grey levels 32-42, an opaque foot
-under the rule 30-42, and both 30-48 with blur off. Not checked: the real apps
-after a switch, HDR on the desktop's DP-1, and battery use on theseus.
+under the rule 30-42, and both 30-48 with blur off. Checked on
+theseus after a switch: the operator is happy with the level on the real apps,
+and Zen's videos and picture-in-picture stay opaque. Not checked: the bar at
+0.80, HDR on the desktop's DP-1, and battery use on theseus.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
