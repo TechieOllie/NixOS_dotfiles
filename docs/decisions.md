@@ -5207,6 +5207,12 @@ commented out in `hosts/theseus/default.nix`, since it no longer buys
 anything and costs idle battery. The cause of the remaining black screen is
 unknown.
 
+### Retested: still there (2026-12-27)
+
+`hdr = "on"` again, with PSR at its default, on kernel 7.3.9 and Umbriel
+1.1.0: the artifacting at login is back, so HDR is off again. Retest after a
+kernel or Umbriel change that touches xe's PSR or the HDR modeset.
+
 ## Bitwarden's fingerprint unlock (2026-10-20)
 
 The browser extension can't use biometrics by itself. It asks the running
