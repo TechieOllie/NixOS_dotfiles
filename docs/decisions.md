@@ -6298,8 +6298,8 @@ Measured in an isolated headless Umbriel 1.1.0 over a black and white striped
 wallpaper: Ghostty with its own alpha spanned grey levels 32-42, an opaque foot
 under the rule 30-42, and both 30-48 with blur off. Checked on
 theseus after a switch: the operator is happy with the level on the real apps,
-and Zen's videos and picture-in-picture stay opaque. Not checked: the bar at
-0.80, HDR on the desktop's DP-1, and battery use on theseus.
+with the bar at 0.80 too, and Zen's videos and picture-in-picture stay opaque.
+Not checked: HDR on the desktop's DP-1, and battery use on theseus.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
