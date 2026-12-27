@@ -8,9 +8,8 @@
 # noctalia-wallpaper `place-within-backdrop` layer-rule (Umbriel's overview
 # shows the wallpaper itself, overview.workspace_wallpaper).
 #
-# The opacity rule for the Electron apps and Zen's blur rule are not here
-# either: they are in style.toml too, because they hang on
-# home/transparency.nix.
+# The opacity rule for the Electron apps is not here either: it is in
+# style.toml too, because its value comes from home/transparency.nix.
 
 # Noctalia v5's own settings window, floating rather than tiled.
 [[window_rule]]

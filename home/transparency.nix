@@ -1,5 +1,5 @@
 # The one opacity every translucent surface shares, so blur looks alike
-# whether an app draws its own alpha (Ghostty, Luciole, Noctalia's notifications, Zen's interface) or the
+# whether an app draws its own alpha (Ghostty, Luciole, Noctalia's notifications) or the
 # compositor fades its whole window (the Electron apps, through the
 # rule home/noctalia.nix renders into umbriel/style.toml). It is high because
 # that second kind fades text and images too. To see more or less of the

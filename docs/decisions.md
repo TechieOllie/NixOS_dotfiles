@@ -6301,14 +6301,13 @@ theseus after a switch: the operator is happy with the level on the real apps,
 with the bar at 0.80 too, and Zen's videos and picture-in-picture stay opaque.
 Not checked: HDR on the desktop's DP-1, and battery use on theseus.
 
-Zen left the opacity rule the same evening, because it faded web pages. Now
-only its interface is translucent (`home/zen-browser.nix`): Zen's
-`zen.widget.linux.transparency`, plus a CSS override that clears the solid
-backgrounds Noctalia's theme paints (`#navigator-toolbox`, `#titlebar`,
-`#TabsToolbar` and others) and leaves the tint on one layer.
-`browser.tabs.allow_transparent_browser` stays off, which is what keeps pages
-solid. Tested on Zen 1.28b in the same headless setup: the page an exact flat
-colour, the sidebar and toolbar spanning 10 grey levels, as Ghostty did.
+Zen left the rule the same evening and is solid, by the operator's choice. The
+rule faded web pages. The alternative, tried and dropped, was a translucent
+interface with solid pages: `zen.widget.linux.transparency` plus a userChrome
+override clearing the backgrounds Noctalia's theme paints. It worked, but in
+compact mode only the toolbar and a thin border can show it, and over a dark
+wallpaper even 0.80 still looked solid there. Test blur with the real
+wallpaper: black and white stripes make it look far stronger than it is.
 
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 

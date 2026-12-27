@@ -990,25 +990,12 @@ in
 
         # Apps with no background opacity of their own: Umbriel fades the
         # whole window and blurs behind it. Everything unlisted stays opaque,
-        # image, document, video and CAD apps on purpose.
+        # Zen and the image, document, video and CAD apps on purpose.
         [[window_rule]]
         match.app_id = ["^vesktop$", "^code(-url-handler)?$", "^(md\\.obsidian\\.Obsidian|obsidian)$", "^feishin$"]
         opacity = ${builtins.toJSON opacity}
         blur = true
         blur_client_requests = false
-
-        # Zen makes only its own interface translucent
-        # (home/zen-browser.nix), so it gets the blur and no opacity.
-        [[window_rule]]
-        match.app_id = "^zen(-\\w+)?$"
-        blur = true
-        blur_client_requests = false
-
-        # Video, so no blur. After the rule above, which it also matches.
-        [[window_rule]]
-        match.app_id = "^zen(-\\w+)?$"
-        match.title = "^Picture-in-Picture$"
-        blur = false
       '';
     };
 
