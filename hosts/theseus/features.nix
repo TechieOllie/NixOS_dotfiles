@@ -31,6 +31,8 @@
     embedded = true;
     # darktable (home/darktable.nix).
     photography = true;
+    # MyWhoosh with the Bluetooth home trainer (home/mywhoosh.nix).
+    cycling = true;
     # gaming is left to profiles/gaming.nix's mkDefault rather than
     # restated here — a host's features.nix is for overriding a profile,
     # not for echoing it.

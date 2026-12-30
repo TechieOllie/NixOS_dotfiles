@@ -73,6 +73,11 @@
           default = false;
           description = "Enable photo editing: darktable, on the Home Manager side.";
         };
+        cycling = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Enable indoor cycling on a Bluetooth home trainer: MyWhoosh in a Docker container, on the Home Manager side. Needs docker and desktop.";
+        };
         development = lib.mkOption {
           type = lib.types.bool;
           default = false;

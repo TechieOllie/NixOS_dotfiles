@@ -6315,6 +6315,31 @@ compact mode only the toolbar and a thin border can show it, and over a dark
 wallpaper even 0.80 still looked solid there. Test blur with the real
 wallpaper: black and white stripes make it look far stronger than it is.
 
+## MyWhoosh on theseus (2026-12-30)
+
+Indoor cycling with a Van Rysel D100, which is Bluetooth FTMS only. Wine has
+no usable Bluetooth LE for these games by itself, so the choice was about who
+supplies it. `Dj0ulo/mywhoosh-linux` does, with a shim that answers the game's
+Windows Bluetooth calls from BlueZ, and its container form needs nothing on
+the host but Docker (`home/mywhoosh.nix`). Other installers found were
+wrappers around old releases of the same shim, writing Proton builds and
+desktop files into the home directory by hand. Zwift was passed over because
+the operator already used MyWhoosh.
+
+- **The image's Mesa refuses Panther Lake by default.** Debian 13 ships 25.0.7,
+  where PCI id `b090` is still marked `FORCE_PROBE`; without
+  `INTEL_FORCE_PROBE=b090` only llvmpipe is offered. Mesa 25.2 lifted it.
+- **The image only has the Adwaita cursor**, so the desktop's theme is mounted
+  in and named through `XCURSOR_THEME`. Checked in the game the same day.
+- **The weekly prune no longer uses `--all`** (`modules/services/docker.nix`),
+  which would have deleted this image every week.
+
+First ride the same day: the trainer paired and its speed was right. The first
+session once got stuck showing only the game's background; restarting the game
+cleared it. Nothing in the kernel log, DXVK's output or the shim's
+`session.log` explains it (no GPU hang, no crash). If it returns, note the
+time and read `journalctl CONTAINER_NAME=mywhoosh-standard` around it.
+
 ## Standing gotchas, full text (moved from CLAUDE.md, 2026-10-20)
 
 `CLAUDE.md` keeps each standing gotcha as its symptom and rule only. This is

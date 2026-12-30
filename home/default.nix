@@ -46,6 +46,7 @@
     ./heroic.nix
     ./prismlauncher.nix
     ./moonlight.nix
+    ./mywhoosh.nix
     ./kdeconnect.nix
     ./freecad.nix
     ./kicad.nix
