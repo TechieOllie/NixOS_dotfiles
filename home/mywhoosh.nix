@@ -58,7 +58,8 @@ lib.mkIf osConfig.features.cycling {
     name = "MyWhoosh";
     genericName = "Indoor cycling";
     exec = "mywhoosh";
-    icon = "route-bike-symbolic";
+    # The game's own logo, copied out of its Assets/ directory.
+    icon = "${../assets/mywhoosh.png}";
     categories = [
       "Game"
       "Sports"
