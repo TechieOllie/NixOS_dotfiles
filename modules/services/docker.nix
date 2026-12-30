@@ -18,11 +18,13 @@ lib.mkIf config.features.docker {
 
     # Reclaims disk from stopped containers and dangling images; without
     # it, /var/lib/docker grows without bound on a machine that builds
-    # images regularly.
+    # images regularly. Deliberately without --all, which would also delete
+    # every tagged image no container is using, and so force a re-pull of
+    # images that are only run now and then. Tagged images are removed by
+    # hand instead (`docker rmi`, or Lazydocker).
     autoPrune = {
       enable = true;
       dates = "weekly";
-      flags = [ "--all" ];
     };
   };
 
