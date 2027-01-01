@@ -38,9 +38,10 @@ blur = true
 blur_optimized = false
 
 # niri's open-maximized: a full-width column, gaps kept. See
-# docs/decisions.md for why these three open that way.
+# docs/decisions.md for why the first three open that way. Dialogs (any
+# window naming a parent) are left alone: they float at their own size.
 [[window_rule]]
-match.app_id = ["^zen(-\\w+)?$", "^md\\.obsidian\\.Obsidian$", "^steam$"]
+match.app_id = ["^zen(-\\w+)?$", "^md\\.obsidian\\.Obsidian$", "^steam$", "^code$"]
 default_maximize = true
 
 # Vesktop has no rule here: it lives in the discord scratchpad
