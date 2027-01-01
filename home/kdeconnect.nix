@@ -35,9 +35,17 @@ lib.mkIf osConfig.features.kdeconnect {
   # tries kdialog, then zenity, and with neither it only raises a
   # "kdialog/zenity not found" error. zenity, being GTK, matches the rest of
   # the desktop rather than pulling in KDE frameworks.
+  #
+  # python3 with PyGObject since the plugin's 0.3.0 (2026-12-29), which moved
+  # messages, contacts and notifications into a Python helper (bridge.py).
+  # Without `gi` those three tabs only show a dependency notice. It runs a
+  # bare `python3` from PATH, so this has to be the python3 in the profile:
+  # hiPrio lets it win over home/neovim.nix's plain one, which would
+  # otherwise collide with it on bin/python3.
   home.packages = [
     pkgs.glib
     pkgs.sshfs
     pkgs.zenity
+    (lib.hiPrio (pkgs.python3.withPackages (ps: [ ps.pygobject3 ])))
   ];
 }

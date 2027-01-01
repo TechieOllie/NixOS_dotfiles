@@ -589,7 +589,7 @@ in
           "elijaharch/wl-screen-mirror"
 
           # KDE Connect's UI, in place of kdeconnect-indicator's tray icon.
-          # Its runtime tools (gdbus, sshfs) and the daemon itself come from
+          # Its runtime tools (gdbus, sshfs, PyGObject) and the daemon come from
           # home/kdeconnect.nix, not from Noctalia.
           "icefish/phone-connect"
 
